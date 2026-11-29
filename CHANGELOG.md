@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.26.1-beta1
+
+Pre-release for large video files over DLNA.
+
+- **Large MKV over DLNA**: the plugin waited 45 s for the film to start, then fell back to the network share, which
+  interrupted a player still reading the file. It now keeps waiting, up to 3 minutes, as long as the player goes on
+  requesting the file.
+- **A film that never played was reported as started**: the player's "CLOSE" and "OPEN" states (a medium being closed
+  or opened) are no longer taken for a playback that began.
+
 ## v0.26.0
 
 Stable release: everything since v0.24.1 (betas 0.25.0-beta5, 0.25.0-beta6 and 0.26.0-beta1). The settings page's
