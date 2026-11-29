@@ -1,0 +1,18 @@
+#!/bin/sh
+CFG_FILE="${SYNOPKG_PKGVAR}/.oppo_restart_cfg"
+
+if [ -f "$CFG_FILE" ]; then
+    . "$CFG_FILE"
+    rm -f "$CFG_FILE"
+fi
+
+KEY="${wizard_uninst_api_key:-$API_KEY}"
+TARGET_PORT="${wizard_uninst_port:-${PORT:-8096}}"
+
+if [ -n "$KEY" ]; then
+    echo "Restarting EmbyServer via API..."
+    curl -sf -X POST "http://127.0.0.1:${TARGET_PORT}/emby/System/Restart?api_key=${KEY}" >/dev/null 2>&1 || true
+else
+    echo "Plugins removed. Please restart Emby Server manually to unload them." >> "$SYNOPKG_TEMP_LOGFILE"
+fi
+exit 0

@@ -1,0 +1,8 @@
+package="EmbyOppoIntegration"
+version="1.0.0-0001"
+displayname="Emby Oppo integration"
+maintainer="Ace Of Snakes"
+arch="noarch"
+description="Installs the custom Oppo plugin into Emby Server."
+os_min_ver="7.0-40000"
+ctl_stop="no"
