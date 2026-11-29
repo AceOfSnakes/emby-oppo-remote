@@ -1,5 +1,3 @@
-![Ace Of Snakes logo](https://www.github.com/aceofsnakes.png)
-
 # emby-oppo-spk
 
 Make spk package for Synology NAS
