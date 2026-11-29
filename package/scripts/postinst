@@ -8,7 +8,7 @@ if [ -d "$EMBY_PLUGINS" ]; then
     for dll in "${SYNOPKG_PKGDEST}"/*.dll; do
         if [ -f "$dll" ]; then
             name=$(basename "$dll")
-            target="${EMBY_PLUGINS}/$(basename "$dll")"
+            target="${EMBY_PLUGINS}/${name}"
             rm -fv "$target"
             cp -fv "$dll" "$target"
             chmod 644 "$target"
@@ -16,16 +16,24 @@ if [ -d "$EMBY_PLUGINS" ]; then
         fi
     done
 
+    if [ -z "$PACKAGES" ]; then
+        echo "No plugin DLL files found in package." >> "$SYNOPKG_TEMP_LOGFILE"
+        exit 1
+    fi
+
     PORT="${wizard_emby_port:-8096}"
     if [ -n "$wizard_emby_api_key" ]; then
-        mkdir -p "${SYNOPKG_PKGVAR}"
+        mkdir -p "$(dirname "$CFG_FILE")"
         printf "API_KEY=%s\nPORT=%s\n" "$wizard_emby_api_key" "$PORT" > "$CFG_FILE"
         chmod 600 "$CFG_FILE"
         echo "Restarting EmbyServer via API..."
         curl -sf -X POST "http://127.0.0.1:${PORT}/emby/System/Restart?api_key=${wizard_emby_api_key}" >/dev/null 2>&1 || true
     else
-        echo "Installed plugins (${PACKAGES}). Restart Emby Server to activate." >> "$SYNOPKG_TEMP_LOGFILE"
+        echo "Installed plugins (${PACKAGES}). Restart Emby Server to activate."
     fi
+else
+    echo "$EMBY_PLUGINS missed — please install Emby Server first." >> "$SYNOPKG_TEMP_LOGFILE"
+    exit 1
+fi
 
- fi
 exit 0
