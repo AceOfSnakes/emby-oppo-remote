@@ -1,0 +1,22 @@
+[
+    {
+        "step_title": "Emby Server Restart (Optional)",
+        "items": [
+            {
+                "type": "textfield",
+                "desc": "Enter your Emby API Key to automatically restart Emby Server after installation, or leave blank to restart manually in Emby Dashboard / Package Center:",
+                "subitems": [
+                    {
+                        "key": "wizard_emby_api_key",
+                        "desc": "Emby API Key (Optional)"
+                    },
+                    {
+                        "key": "wizard_emby_port",
+                        "desc": "Emby HTTP Port",
+                        "defaultValue": "8096"
+                    }
+                ]
+            }
+        ]
+    }
+]
