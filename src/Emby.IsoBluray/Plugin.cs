@@ -1,10 +1,12 @@
 using System;
+using System.IO;
 using System.Globalization;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
+using MediaBrowser.Model.Drawing;
 
 namespace Emby.IsoBluray
 {
@@ -18,7 +20,7 @@ namespace Emby.IsoBluray
         public string PreferredLanguage { get; set; } = "";
     }
 
-    public sealed class Plugin : BasePlugin<PluginConfiguration>
+    public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasThumbImage
     {
         private static IServerConfigurationManager _serverConfiguration;
 
@@ -72,5 +74,19 @@ namespace Emby.IsoBluray
                 return "";
             }
         }
+        public Stream GetThumbImage()
+        {
+            var type = GetType();
+            return type.Assembly.GetManifestResourceStream(type.Namespace + ".icon.png");
+        }
+
+        public ImageFormat ThumbImageFormat
+        {
+            get
+            {
+                return ImageFormat.Png;
+            }
+        }
+
     }
 }
