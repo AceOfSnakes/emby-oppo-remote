@@ -1,6 +1,6 @@
 #!/bin/sh
 EMBY_PLUGINS="/var/packages/EmbyServer/var/plugins"
-CFG_FILE="${SYNOPKG_PKGVAR}/.oppo_restart_cfg"
+CFG_FILE="/var/packages/EmbyServer/var/.oppo_restart_cfg"
 PACKAGES=""
 
 if [ -d "$EMBY_PLUGINS" ]; then

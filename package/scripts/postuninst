@@ -1,5 +1,6 @@
 #!/bin/sh
-CFG_FILE="${SYNOPKG_PKGVAR}/.oppo_restart_cfg"
+
+CFG_FILE="/var/packages/EmbyServer/var/.oppo_restart_cfg"
 
 if [ -f "$CFG_FILE" ]; then
     . "$CFG_FILE"
