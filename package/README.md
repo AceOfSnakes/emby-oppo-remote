@@ -12,8 +12,14 @@ Remove installed DLLs from /var/packages/EmbyServer/var/plugins
 
 ## Build
 
+Preparation: create folder payload and copy required DDLs to it.
+
+`mkdir -p payload && rm -rf payload/*.dll  && find ../ -path "*/bin/Release/*" -type f -name "Emby*.dll" -exec cp -t ./payload {} +`
+
 ` ./build.sh`
- generate EmbyOppo-1.0.0.spk
+
+ generate EmbyOppoIntegration-1.0.0.spk
+ package name and version provided in INFO file
 
 ## Known issues
 
