@@ -1,5 +1,5 @@
 package="EmbyOppoIntegration"
-version="1.0.0-0001"
+version="1.0.0"
 displayname="Emby Oppo integration"
 maintainer="Ace Of Snakes, run51"
 arch="noarch"
