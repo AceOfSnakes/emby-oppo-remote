@@ -1,0 +1,5 @@
+﻿INFO text eol=lf
+scripts/* text eol=lf
+WIZARD_UIFILES/* text eol=lf
+conf/* text eol=lf
+*.sh text eol=lf
