@@ -13,7 +13,9 @@ Remove installed DLLs from /var/packages/EmbyServer/var/plugins
 ## Build
 
 Preparation: create folder payload and copy required DDLs to it.
+
 generate EmbyOppoIntegration-1.0.0.spk
+
 package name and version provided in INFO file
 
 ### Linux
