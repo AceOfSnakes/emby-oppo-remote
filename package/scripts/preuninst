@@ -1,11 +1,3 @@
 #!/bin/sh
-EMBY_PLUGINS="/var/packages/EmbyServer/var/plugins"
 
-if [ -d "$EMBY_PLUGINS" ] && [ -d "${SYNOPKG_PKGDEST}" ]; then
-    for dll in "${SYNOPKG_PKGDEST}"/*.dll; do
-        if [ -f "$dll" ]; then
-            rm -fv "${EMBY_PLUGINS}/$(basename "$dll")"
-        fi
-    done
-fi
 exit 0

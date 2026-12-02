@@ -1,19 +1,37 @@
 #!/bin/sh
+[ "$SYNOPKG_PKG_STATUS" = "UPGRADE" ] && exit 0
 
+EMBY_PLUGINS="/var/packages/EmbyServer/var/plugins"
 CFG_FILE="/var/packages/EmbyServer/var/.oppo_restart_cfg"
+REMOVED=""
+
+if [ -n "$SYNOPKG_PKGDEST" ] && [ -d "$EMBY_PLUGINS" ]; then
+    for dll in "${SYNOPKG_PKGDEST}"/*.dll; do
+        if [ -f "$dll" ]; then
+            name=$(basename "$dll")
+            if [ -f "${EMBY_PLUGINS}/${name}" ]; then
+                rm -f "${EMBY_PLUGINS}/${name}"
+                REMOVED="${REMOVED:+${REMOVED}, }${name}"
+            fi
+        fi
+    done
+fi
 
 if [ -f "$CFG_FILE" ]; then
     . "$CFG_FILE"
     rm -f "$CFG_FILE"
 fi
 
-KEY="${wizard_uninst_api_key:-$API_KEY}"
-TARGET_PORT="${wizard_uninst_port:-${PORT:-8096}}"
-
-if [ -n "$KEY" ]; then
-    echo "Restarting EmbyServer via API..."
-    curl -sf -X POST "http://127.0.0.1:${TARGET_PORT}/emby/System/Restart?api_key=${KEY}" >/dev/null 2>&1 || true
+PORT="${PORT:-8096}"
+if [ -n "$API_KEY" ]; then
+    if curl -sf -X POST "http://127.0.0.1:${PORT}/emby/System/Restart" \
+        -H "X-Emby-Token: ${API_KEY}" >/dev/null 2>&1; then
+        echo "Uninstalled (${REMOVED:-plugin}). Emby Server is restarting now." >> "$SYNOPKG_TEMP_LOGFILE"
+    else
+        echo "Uninstalled (${REMOVED:-plugin}), but automatic Emby restart failed. Please restart Emby Server manually." >> "$SYNOPKG_TEMP_LOGFILE"
+    fi
 else
-    echo "Plugins removed. Please restart Emby Server manually to unload them." >> "$SYNOPKG_TEMP_LOGFILE"
+    echo "Uninstalled (${REMOVED:-plugin}). Please restart Emby Server manually." >> "$SYNOPKG_TEMP_LOGFILE"
 fi
+
 exit 0
