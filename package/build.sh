@@ -5,7 +5,7 @@ INFO_FILE="INFO"
 PAYLOAD_DIR="payload"
 CLI_VER=""
 
-# Parse optional version argument: ./build.sh 1.0.2-0005 or ./build.sh -v 1.0.2-0005
+# Parse optional version argument: ./build.sh 0.2.0-beta1 or ./build.sh -v 0.2.0-beta1
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -v|--version)
@@ -42,6 +42,17 @@ if [ -z "$PKG_NAME" ] || [ -z "$PKG_VER" ]; then
     exit 1
 fi
 
+# Detect beta suffix (e.g., 0.2.0-beta1 -> INFO version="0.2.0-0001" + beta="yes")
+if [[ "${PKG_VER,,}" =~ ^([0-9]+\.[0-9]+\.[0-9]+)[-._]?beta([0-9]*)$ ]]; then
+    IS_BETA="yes"
+    BASE_VER="${BASH_REMATCH[1]}"
+    BETA_NUM="${BASH_REMATCH[2]:-1}"
+    INFO_VER=$(printf "%s-%04d" "$BASE_VER" "$((10#$BETA_NUM))")
+else
+    IS_BETA="no"
+    INFO_VER="$PKG_VER"
+fi
+
 SPK_FILE="${PKG_NAME}-${PKG_VER}.spk"
 
 # 2. Gather Release DLLs into payload/
@@ -58,26 +69,39 @@ if [ ${#DLLS[@]} -eq 0 ]; then
     exit 1
 fi
 
-echo "Building ${SPK_FILE} with ${#DLLS[@]} DLL(s):"
+echo "Building ${SPK_FILE} (beta=${IS_BETA}, INFO version=${INFO_VER}) with ${#DLLS[@]} DLL(s):"
 printf '  - %s\n' "${DLLS[@]}"
 
-# 3. Stage INFO with injected version (leaving git-tracked INFO untouched)
+# 3. Stage INFO with injected version & beta flag (leaving git-tracked INFO untouched)
 TMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-sed -e 's/\r$//' -e "s/^version=.*/version=\"${PKG_VER}\"/" "$INFO_FILE" > "$TMP_DIR/INFO"
+sed -e 's/\r$//' \
+    -e "s/^version=.*/version=\"${INFO_VER}\"/" \
+    -e '/^beta=/d' \
+    "$INFO_FILE" > "$TMP_DIR/INFO"
+
+if [ "$IS_BETA" = "yes" ]; then
+    echo 'beta="yes"' >> "$TMP_DIR/INFO"
+fi
 
 # Ensure Unix LF line endings and executable permissions on scripts/wizards
-sed -i 's/\r$//' scripts/* WIZARD_UIFILES/*.sh
-chmod 755 scripts/* WIZARD_UIFILES/*.sh
+shopt -s nullglob
+SCRIPT_FILES=(scripts/* WIZARD_UIFILES/*.sh)
+shopt -u nullglob
+if [ ${#SCRIPT_FILES[@]} -gt 0 ]; then
+    sed -i 's/\r$//' "${SCRIPT_FILES[@]}"
+    chmod 755 "${SCRIPT_FILES[@]}"
+fi
 
-# 4. Pack payload into package.tgz
+# 4. Pack payload into package.tgz (GNU tar format for Synology DSM compatibility)
 rm -f package.tgz "$SPK_FILE"
-tar -czf package.tgz -C "$PAYLOAD_DIR" .
+tar --format=gnu -czf package.tgz -C "$PAYLOAD_DIR" .
 
 # 5. Pack final .spk archive using staged INFO
-tar -cf "$SPK_FILE" \
+tar --format=gnu -cf "$SPK_FILE" \
     -C "$TMP_DIR" INFO \
     -C "$PWD" package.tgz conf scripts WIZARD_UIFILES PACKAGE_ICON.PNG PACKAGE_ICON_256.PNG
 
 echo "Built $SPK_FILE successfully."
+

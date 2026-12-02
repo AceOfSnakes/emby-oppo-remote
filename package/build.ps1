@@ -25,9 +25,20 @@ if ([string]::IsNullOrWhiteSpace($PkgName) -or [string]::IsNullOrWhiteSpace($Pkg
     Write-Error "Error: Could not read 'package' or 'version' from '$InfoFile'."
 }
 
+# Detect beta suffix (e.g., 0.1.0-beta1 -> INFO version="0.1.0-0001" + beta="yes")
+if ($PkgVer -match '^(?i)(\d+\.\d+\.\d+)[-._]?beta(\d*)$') {
+    $IsBeta = "yes"
+    $BaseVer = $Matches[1]
+    $BetaNum = if ([string]::IsNullOrEmpty($Matches[2])) { 1 } else { [int]$Matches[2] }
+    $InfoVer = "{0}-{1:D4}" -f $BaseVer, $BetaNum
+} else {
+    $IsBeta = "no"
+    $InfoVer = $PkgVer
+}
+
 $SpkFile = "$PkgName-$PkgVer.spk"
+
 # 2. Gather Release DLLs into payload/
-$PayloadDir = "payload"
 New-Item -ItemType Directory -Force -Path $PayloadDir | Out-Null
 Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $PayloadDir "*.dll")
 
@@ -41,18 +52,19 @@ if ($Dlls.Count -eq 0) {
     exit 1
 }
 
-Write-Host "Building $SpkFile with $($Dlls.Count) DLL(s):" -ForegroundColor Cyan
+Write-Host "Building $SpkFile (beta=$IsBeta, INFO version=$InfoVer) with $($Dlls.Count) DLL(s):" -ForegroundColor Cyan
 $Dlls | ForEach-Object { Write-Host "  - $(Join-Path $PayloadDir $_.Name)" }
 
-# 3. Pack package.tgz and .spk in memory (LF line endings, 0755 scripts, injected version)
+# 3. Pack package.tgz and .spk in memory (GNU tar format, LF line endings, 0755 scripts)
 Remove-Item -Force -ErrorAction SilentlyContinue "package.tgz", $SpkFile
 
 $PyScript = @"
 import io, os, re, tarfile
 
-pkg_ver = "$PkgVer"
+info_ver = "$InfoVer"
+is_beta = "$IsBeta"
 
-with tarfile.open("package.tgz", "w:gz") as tgz:
+with tarfile.open("package.tgz", "w:gz", format=tarfile.GNU_FORMAT) as tgz:
     for fn in sorted(os.listdir("$PayloadDir")):
         full = os.path.join("$PayloadDir", fn)
         if os.path.isfile(full):
@@ -73,7 +85,11 @@ def add_entry(spk, full, arc):
             data = f.read().replace(b"\r\n", b"\n")
         if arc == "INFO":
             text = data.decode("utf-8")
-            text = re.sub(r'(?m)^version=.*$', f'version="{pkg_ver}"', text)
+            text = re.sub(r'(?m)^version=.*$', f'version="{info_ver}"', text)
+            text = re.sub(r'(?m)^beta=.*\n?', '', text).rstrip("\n")
+            if is_beta == "yes":
+                text += '\nbeta="yes"'
+            text += "\n"
             data = text.encode("utf-8")
         ti.size = len(data)
         spk.addfile(ti, io.BytesIO(data))
@@ -81,7 +97,7 @@ def add_entry(spk, full, arc):
         with open(full, "rb") as f:
             spk.addfile(ti, f)
 
-with tarfile.open("$SpkFile", "w") as spk:
+with tarfile.open("$SpkFile", "w", format=tarfile.GNU_FORMAT) as spk:
     for item in items:
         if not os.path.exists(item):
             continue
