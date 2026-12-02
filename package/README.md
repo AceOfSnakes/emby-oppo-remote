@@ -10,7 +10,7 @@ Package install / uninstall run under user `emby` and have acces to files in `/v
 
 First of all build release DLLs
 ``` 
-dotnet build ../src/Emby./ -c Release
+dotnet build ../src/Emby.Oppo/ -c Release
 dotnet build ../src/Emby.IsoBluray/ -c Release
 ``` 
 
@@ -64,4 +64,12 @@ Built EmbyOppoIntegration-0.29.0.spk successfully.
 powershell -ExecutionPolicy Bypass -File build.ps1 -Version 0.30.0
 ```
 
+sample:
 
+```
+>powershell -ExecutionPolicy Bypass -File build.ps1 --Version 0.30.0
+Building EmbyOppoIntegration-0.30.0.spk with 2 DLL(s):
+  - payload\Emby.IsoBluray.dll
+  - payload\Emby.Oppo.dll
+Built EmbyOppoIntegration-0.30.0.spk successfully.
+```

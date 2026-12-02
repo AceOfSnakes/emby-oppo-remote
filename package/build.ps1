@@ -26,22 +26,23 @@ if ([string]::IsNullOrWhiteSpace($PkgName) -or [string]::IsNullOrWhiteSpace($Pkg
 }
 
 $SpkFile = "$PkgName-$PkgVer.spk"
-
-# 2. Gather Release DLLs into payload\
+# 2. Gather Release DLLs into payload/
+$PayloadDir = "payload"
 New-Item -ItemType Directory -Force -Path $PayloadDir | Out-Null
-Remove-Item -Force -ErrorAction SilentlyContinue "$PayloadDir/*.dll"
+Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $PayloadDir "*.dll")
 
 Get-ChildItem -Path ".." -Filter "Emby*.dll" -Recurse -File |
-    Where-Object { $_.FullName -match '/bin/Release/' } |
+    Where-Object { $_.FullName -match '[/\\]bin[/\\]Release[/\\]' } |
     Copy-Item -Destination $PayloadDir -Force
 
-$Dlls = Get-ChildItem -Path $PayloadDir -Filter "*.dll" -File
+$Dlls = @(Get-ChildItem (Join-Path $PayloadDir "*.dll"))
 if ($Dlls.Count -eq 0) {
     Write-Error "Error: No .dll files found in '$PayloadDir/'."
+    exit 1
 }
 
 Write-Host "Building $SpkFile with $($Dlls.Count) DLL(s):" -ForegroundColor Cyan
-$Dlls | ForEach-Object { Write-Host "  - $PayloadDir/$($_.Name)" }
+$Dlls | ForEach-Object { Write-Host "  - $(Join-Path $PayloadDir $_.Name)" }
 
 # 3. Pack package.tgz and .spk in memory (LF line endings, 0755 scripts, injected version)
 Remove-Item -Force -ErrorAction SilentlyContinue "package.tgz", $SpkFile
