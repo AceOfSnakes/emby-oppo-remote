@@ -1,39 +1,67 @@
-# emby-oppo-spk
+# emby-oppo-remote .spk packaging
 
-Make spk package for Synology NAS
+Make spk package for Synology NAS.
 
-## Installation
+Used only for Emby Server Synology package, not for Emby in Docker.
 
-Copy DLLs from payload folder to /var/packages/EmbyServer/var/plugins
-
-## Uninstall
-
-Remove installed DLLs from /var/packages/EmbyServer/var/plugins
+Package install / uninstall run under user `emby` and have acces to files in `/var/packages/EmbyServer/var/plugins`, User stored in `conf\privilege` file.
 
 ## Build
 
-Preparation: create folder payload and copy required DDLs to it.
+First of all build release DLLs
+``` 
+dotnet build ../src/Emby./ -c Release
+dotnet build ../src/Emby.IsoBluray/ -c Release
+``` 
 
-generate EmbyOppoIntegration-1.0.0.spk
+Script generate EmbyOppoIntegration-0.0.1.spk based on INFO file or version can be overriden by command line arguments
 
-package name and version provided in INFO file
+script copy released files to temporary `./payload` folder and store them in .spk file
 
 ### Linux
 
 ``` sh 
-mkdir -p payload && \
-rm -rf payload/*.dll  && \
-find ../ -path "*/bin/Release/*" -type f -name "Emby*.dll" -exec cp -t ./payload {} +`
+./build.sh -V 0.26.00
+```
 
-./build.sh
+or under powershell
+
+``` sh 
+pwsh build.ps1 --Version 0.28.0
+```
+
+samples:
+
+```
+$ ./build.sh -v 0.26.0
+Building EmbyOppoIntegration-0.26.0.spk with 2 DLL(s):
+  - payload/Emby.IsoBluray.dll
+  - payload/Emby.Oppo.dll
+Built EmbyOppoIntegration-0.26.0.spk successfully.
+
+$ ./build.sh -v 0.27.0
+Building EmbyOppoIntegration-0.27.0.spk with 2 DLL(s):
+  - payload/Emby.IsoBluray.dll
+  - payload/Emby.Oppo.dll
+Built EmbyOppoIntegration-0.27.0.spk successfully.
+
+$ pwsh build.ps1 --Version 0.28.0
+Building EmbyOppoIntegration-0.28.0.spk with 2 DLL(s):
+  - payload/Emby.IsoBluray.dll
+  - payload/Emby.Oppo.dll
+Built EmbyOppoIntegration-0.28.0.spk successfully.
+
+$ pwsh build.ps1 --Version 0.29.0
+Building EmbyOppoIntegration-0.29.0.spk with 2 DLL(s):
+  - payload/Emby.IsoBluray.dll
+  - payload/Emby.Oppo.dll
+Built EmbyOppoIntegration-0.29.0.spk successfully.
 ```
 
 ### Windows
 
 ``` sh 
-if not exist payload mkdir payload & del /q payload\*.dll 2>nul & for /r ".." %f in (Emby*.dll) do @echo %f | findstr /i "\\bin\\Release\\" >nul && copy /y "%f" "payload\" >nul
-
-powershell -ExecutionPolicy Bypass -File build.ps1 
+powershell -ExecutionPolicy Bypass -File build.ps1 -Version 0.30.0
 ```
 
 
