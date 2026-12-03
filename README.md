@@ -4,6 +4,8 @@ Two Emby Server plugins and an Android app to play your library on an **OPPO UDP
 
 Written from scratch using the OPPO's public IP control protocol and Emby's public plugin API. No third-party code is included.
 
+**New in 0.26.1: a Synology package.** With Emby Server from Package Center, `EmbyOppoIntegration-<version>.spk` installs both plugins through **Package Center → Manual Install** (see [On a Synology NAS](#on-a-synology-nas)).
+
 **New in 0.26: several OPPO players** in Emby's **Play on…** menu, each under its own name (*Player → Other OPPO players*).
 
 **New in 0.24: a redesigned remote.** The film's artwork behind every page, a colour taken from each film's poster, a playback screen that fits a phone without scrolling, French trailers, an input screen for the OPPO, and what the OPPO and the amplifier really output. See the [screenshots](#screenshots) and the [changelog](CHANGELOG.md).
@@ -44,15 +46,24 @@ Emby has no catalog for third-party plugins: they are installed by copying the D
    - **Docker:** `<config volume>/plugins/` (the folder mapped to `/config`)
    - **Linux:** `/var/lib/emby/plugins/`
    - **Windows:** `%AppData%\Emby-Server\programdata\plugins\`
-   - **Synology:** see below.
+   - **Synology:** see below (a package for Emby Server from Package Center).
 3. Restart Emby. Both plugins appear under **Dashboard → Plugins**.
 4. Run *Dashboard → Scheduled tasks → "Blu-ray: tracks and runtimes"* once (see [Scheduled tasks](#scheduled-tasks)).
 
 ### On a Synology NAS
 
-First check how Emby is installed: if **Emby Server** is listed in **Package Center → Installed**, follow the first method. Use the second one only if Emby already runs as a container in Container Manager (there is no need to install Container Manager otherwise).
+First check how Emby is installed: if **Emby Server** is listed in **Package Center → Installed**, use the Synology package (or, failing that, the Task Scheduler script). Use the Container Manager method only if Emby already runs as a container (there is no need to install Container Manager otherwise).
 
-**Emby from Package Center:** the plugins folder is inside a system folder that File Station cannot open, so DSM's Task Scheduler copies the files, with no command to type:
+**Emby from Package Center: the Synology package** (DSM 7, contributed by AceOfSnakes):
+
+1. Download `EmbyOppoIntegration-<version>.spk` from the [Releases](../../releases) page.
+2. **Package Center → Manual Install**, choose the file, and confirm the warning about a package from outside Synology.
+3. Optional step: an Emby API key (*Dashboard → Advanced → API Keys → New Api Key*) and Emby's HTTP port (8096), so that the package restarts Emby by itself. Left empty, restart Emby yourself (**Package Center → Emby Server → Stop**, then **Run**).
+4. Run *Dashboard → Scheduled tasks → "Blu-ray: tracks and runtimes"* once (see [Scheduled tasks](#scheduled-tasks)).
+
+Later stable updates are done from the plugin's page, as with any install (see [Updating](#updating)): Package Center keeps showing the version of the package you installed, which does not matter. A newer `.spk` can also be installed over it the same way (the API key is kept); that is also how to install a beta. **Uninstall** in Package Center removes both plugins and restarts Emby.
+
+**Emby from Package Center, without the package:** the plugins folder is inside a system folder that File Station cannot open, so DSM's Task Scheduler copies the files, with no command to type:
 
 1. In **File Station**, upload the two DLL files directly into your **home** folder (not in a subfolder).
 2. **Control Panel → Task Scheduler → Create → Scheduled Task → User-defined script.**

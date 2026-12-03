@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.26.1
+
+Stable release: 0.26.1-beta1, a Synology package and the plugins' icons in Emby. The settings page's **Update** offers
+it.
+
+- **Synology package** (contributed by AceOfSnakes): for Emby Server installed from Package Center (DSM 7),
+  `EmbyOppoIntegration-0.26.1.spk` installs both plugins through **Package Center → Manual Install**, without the Task
+  Scheduler script. An optional step takes an Emby API key to restart Emby by itself. Updates still come from the
+  plugin's page (or a newer `.spk` installed over it); uninstalling the package removes both plugins. Not for Emby in
+  Docker. Every release now carries the package.
+- **Large MKV over DLNA**: the plugin waited 45 s for the film to start, then fell back to the network share, which
+  interrupted a player still reading the file. It now keeps waiting, up to 3 minutes, as long as the player goes on
+  requesting the file.
+- **A film that never played was reported as started**: the player's "CLOSE" and "OPEN" states (a medium being closed
+  or opened) are no longer taken for a playback that began.
+- **Icons**: both plugins show their icon in Emby's plugin list (contributed by AceOfSnakes).
+- Emby.Oppo 0.26.1, Emby.IsoBluray 0.5.2 (icon only). Android apps unchanged.
+
 ## v0.26.1-beta1
 
 Pre-release for large video files over DLNA.
