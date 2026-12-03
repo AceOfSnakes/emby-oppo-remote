@@ -38,12 +38,18 @@ jobs:
           cp src/Emby.Oppo/Remote/oppo.apk dist/OPPO.apk
           cp src/Emby.Oppo/Remote/oppo-home.apk dist/OPPO-Home.apk
 
+      - name: Build the Synology package
+        run: |
+          cd package
+          bash build.sh -v "${GITHUB_REF#refs/tags/v}"
+          cp EmbyOppoIntegration-*.spk ../dist/
+
       - name: Extract changelog
         run: |
           VERSION="${GITHUB_REF#refs/tags/v}"
           awk "/^## v?${VERSION}\$/{found=1; next} found && /^## /{exit} found{print}" CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
-          printf '\n**Install:** copy `Emby.Oppo.dll` and `Emby.IsoBluray.dll` into Emby'"'"'s `plugins` folder and restart Emby. Android app: `OPPO.apk`, or `OPPO-Home.apk` with the home-automation buttons. See the README.\n' >> notes.md
+          printf '\n**Install:** copy `Emby.Oppo.dll` and `Emby.IsoBluray.dll` into Emby'"'"'s `plugins` folder and restart Emby. Android app: `OPPO.apk`, or `OPPO-Home.apk` with the home-automation buttons. Synology (Emby Server package on DSM 7): `EmbyOppoIntegration-*.spk`, installed by Package Center (Manual Install). See the README.\n' >> notes.md
           cat notes.md
 
       - uses: ncipollo/release-action@v1
@@ -51,4 +57,4 @@ jobs:
           bodyFile: notes.md
           # a tag with a suffix (v0.25.0-beta5) is a pre-release: not "latest", so the plugin's Update does not offer it
           prerelease: ${{ contains(github.ref_name, '-') }}
-          artifacts: "dist/Emby.Oppo.dll,dist/Emby.IsoBluray.dll,dist/OPPO.apk,dist/OPPO-Home.apk"
+          artifacts: "dist/Emby.Oppo.dll,dist/Emby.IsoBluray.dll,dist/OPPO.apk,dist/OPPO-Home.apk,dist/EmbyOppoIntegration-*.spk"
