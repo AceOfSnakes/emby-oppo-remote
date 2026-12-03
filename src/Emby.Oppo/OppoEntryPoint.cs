@@ -100,7 +100,7 @@ namespace Emby.Oppo
                     string what;
                     if (seen != null && seen.State == "active")
                         what = "vidinfo " + seen.Version + (seen.By == "emby" ? ", kept up to date by Emby (player patch)"
-                            : seen.By == "music" ? ", with the player patch from OPPO USB Music" : ", from oppo-dv-mkv")
+                            : seen.By == "music" ? ", with the player patch from OPPO USB Music" : seen.By == "dac" ? ", with the player patch installed by the Windows app" : seen.By == "patch" ? ", with the player patch" : ", from oppo-dv-mkv")
                             + (probe.Off ? " (last seen " + DateTimeOffset.FromUnixTimeSeconds(seen.At).ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "; the player does not answer now)" : "");
                     else if (probe.Off)
                         what = "does not answer (off or not reachable): vidinfo not checked";

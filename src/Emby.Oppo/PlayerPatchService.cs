@@ -61,7 +61,7 @@ namespace Emby.Oppo
         public string Address { get; set; }
         /// <summary>"active", "missing", "off" (does not answer, never seen), or "" (no address).</summary>
         public string State { get; set; }
-        /// <summary>Active: "emby", "music", "dvmkv".</summary>
+        /// <summary>Active: "emby", "music", "dac", "patch", "dvmkv".</summary>
         public string By { get; set; }
         public string Version { get; set; }
         /// <summary>Missing: "ok", "password", "none".</summary>

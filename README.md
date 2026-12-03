@@ -144,9 +144,11 @@ The plugin installs it: *Dashboard → Plugins → OPPO → Player → Player in
 - **Install on the OPPO** when the player lets the plugin in over SSH (root password under *Advanced*): installed over the network, without a USB stick;
 - otherwise **Prepare a USB stick**: a zip to unzip at the root of a USB stick (FAT32); plug the stick into the rear USB port of the jailbroken OPPO while it is on, and remove it when the player opens its tray (a minute at most). SSH is not needed: it is not part of the jailbreak but comes from an optional mod (jb_overlay, SuperSub…).
 
+**UDP-205 only for now:** the player patch that installs vidinfo requires a UDP-205 on firmware 65-0131 (its installer refuses other players, the UDP-203 included).
+
 Nothing changes on the player's screen or sound: what is installed is the [UDP-205 player patch](https://github.com/run51/oppo-udp205-usb-dac-7.1) in its vidinfo-only configuration (no Setup menu, no Home tile, nothing on channels 3-8). vidinfo then starts with the player, and the player asks Emby for a newer version at every start and installs it by itself (the plugin takes the patch from that project's latest release on GitHub, at most once a day). The Emby server must be reachable from the player over HTTP (its address is in the stick and shown on the page; in Docker, publish Emby's port on the host's network).
 
-Already there: a player with OPPO USB Music's player patch, or with the oppo-dv-mkv mod, already has vidinfo; the page says so ("updated by OPPO USB Music", "provided by oppo-dv-mkv") and the plugin leaves it alone.
+Already there: a player with OPPO USB Music's player patch, or with the oppo-dv-mkv mod, already has vidinfo; the page says so ("updated by OPPO USB Music", "installed by the Windows app (OPPO DAC 7.1)", "provided by oppo-dv-mkv"; with SSH the plugin reads the patch's menu.conf, once a day at most, to tell which app provided it, else "provided by the player patch") and the plugin leaves it alone.
 
 <!-- Screenshot to take on the real setup: the settings page's "Player information (vidinfo)" block (one player
      active, updated by Emby). Planned file: docs/screenshots/settings-vidinfo.jpg -->

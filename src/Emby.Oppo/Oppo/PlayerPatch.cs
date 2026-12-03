@@ -386,7 +386,7 @@ namespace Emby.Oppo.Oppo
             public string Address { get; set; }
             /// <summary>"active" or "missing".</summary>
             public string State { get; set; }
-            /// <summary>Active: "emby", "music" (the player patch, OPPO USB Music's), "dvmkv".</summary>
+            /// <summary>Active: "emby", "music" (OPPO USB Music updates it), "dac" (installed by the Windows app), "patch" (the patch's build, provider unknown), "dvmkv".</summary>
             public string By { get; set; }
             public string Version { get; set; }
             /// <summary>Missing: "ok" (SSH lets the plugin in), "password", "none" (no SSH); null: not tried.</summary>
@@ -395,6 +395,10 @@ namespace Emby.Oppo.Oppo
             public string PatchVersion { get; set; }
             /// <summary>Missing, SSH ok: menu.conf's app of the patch found ("emby", "music", "dac", "").</summary>
             public string PatchApp { get; set; }
+            /// <summary>Active with the patch's vidinfo build ("+usb"): menu.conf's app read once over SSH, kept (null: never read), and when / for which vidinfo version.</summary>
+            public string AppRead { get; set; }
+            public long AppAt { get; set; }
+            public string AppVersion { get; set; }
             /// <summary>Missing, SSH ok: oppo-dv-mkv is installed.</summary>
             public bool DvMkv { get; set; }
             public long At { get; set; }
@@ -558,8 +562,25 @@ namespace Emby.Oppo.Oppo
         /// Who serves vidinfo: Emby (the patch reports here), else the player patch's own vidinfo build ("+usb" in its
         /// version: installed from OPPO USB Music, which updates it), else oppo-dv-mkv's.
         /// </summary>
-        private static string Who(string vidinfoVersion, Report report) =>
-            report != null ? "emby" : (vidinfoVersion ?? "").IndexOf("+usb", StringComparison.Ordinal) >= 0 ? "music" : "dvmkv";
+        private static string Who(string vidinfoVersion, Report report, string app) =>
+            report != null || app == "emby" ? "emby"
+            : (vidinfoVersion ?? "").IndexOf("+usb", StringComparison.Ordinal) < 0 ? "dvmkv"
+            : app == "music" ? "music" : app == "dac" ? "dac" : "patch";
+
+        /// <summary>
+        /// The app of the patch's menu.conf behind an active "+usb" vidinfo, read over SSH (read only) at most once a day
+        /// (an hour while unknown) and again when vidinfo's version changes; otherwise the remembered one.
+        /// </summary>
+        private static async Task<(string App, long At, string Version)> AppBehind(string host, string password, string version)
+        {
+            var last = LastSeen(host);
+            if (last != null && last.AppVersion == version && last.AppAt > 0
+                && Now - last.AppAt < (string.IsNullOrEmpty(last.AppRead) ? 3600 : 86400))
+                return (last.AppRead ?? "", last.AppAt, version);
+            var (outcome, output) = await OppoSsh.Run(host, password, SshLook, TimeSpan.FromSeconds(20)).ConfigureAwait(false);
+            string app = outcome == OppoSsh.Outcome.Ok ? Field(output, "app") : "";
+            return (app, Now, version);
+        }
 
         /// <summary>
         /// What a player has now: vidinfo answering (and who keeps it), else, with <paramref name="password"/> (null: no
@@ -571,8 +592,16 @@ namespace Emby.Oppo.Oppo
             string version = await VidinfoVersion(host).ConfigureAwait(false);
             if (version != null)
             {
-                string by = Who(version, probe.Report);
-                probe.Seen = new Seen { Address = host, State = "active", By = by, Version = by == "emby" ? probe.Report.Version : version, At = Now };
+                string app = "";
+                long appAt = 0;
+                if (probe.Report == null && password != null && version.IndexOf("+usb", StringComparison.Ordinal) >= 0)
+                    (app, appAt, _) = await AppBehind(host, password, version).ConfigureAwait(false);
+                string by = Who(version, probe.Report, app);
+                probe.Seen = new Seen
+                {
+                    Address = host, State = "active", By = by, Version = by == "emby" && probe.Report != null ? probe.Report.Version : version, At = Now,
+                    AppRead = app, AppAt = appAt, AppVersion = appAt > 0 ? version : null,
+                };
                 Remember(probe.Seen);
                 return probe;
             }

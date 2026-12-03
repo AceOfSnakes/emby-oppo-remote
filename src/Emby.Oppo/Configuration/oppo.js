@@ -109,7 +109,8 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             viChecking: 'Checking vidinfo on the players… (up to 30 s)',
             viCheckFailed: 'vidinfo could not be checked.',
             viActive: 'Player information (vidinfo): active, version {0}, {1}',
-            viByEmby: 'updated by Emby', viByMusic: 'updated by OPPO USB Music', viByDvmkv: 'provided by oppo-dv-mkv',
+            viByEmby: 'updated by Emby', viByMusic: 'updated by OPPO USB Music', viByDvmkv: 'provided by oppo-dv-mkv', viByDac: 'installed by the Windows app (OPPO DAC 7.1)', viByPatch: 'provided by the player patch',
+            viOnly205: 'UDP-205 only for now.',
             viStale: ' (last seen {0}: the player does not answer now)',
             viLastFailed: 'Its last update from Emby failed: {0}',
             viMissing: 'Player information (vidinfo): not installed',
@@ -231,7 +232,8 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             viChecking: 'Vérification de vidinfo sur les lecteurs… (jusqu\'à 30 s)',
             viCheckFailed: 'vidinfo n\'a pas pu être vérifié.',
             viActive: 'Infos du lecteur (vidinfo) : actif, version {0}, {1}',
-            viByEmby: 'mis à jour par Emby', viByMusic: 'mis à jour par OPPO USB Music', viByDvmkv: 'fourni par oppo-dv-mkv',
+            viByEmby: 'mis à jour par Emby', viByMusic: 'mis à jour par OPPO USB Music', viByDvmkv: 'fourni par oppo-dv-mkv', viByDac: 'installé par l\'appli Windows (OPPO DAC 7.1)', viByPatch: 'fourni par le patch du lecteur',
+            viOnly205: 'UDP-205 seulement pour l\'instant.',
             viStale: ' (vu le {0} : le lecteur ne répond pas en ce moment)',
             viLastFailed: 'Sa dernière mise à jour depuis Emby a échoué : {0}',
             viMissing: 'Infos du lecteur (vidinfo) : non installé',
@@ -241,13 +243,13 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             viNoSsh: 'Cet OPPO n\'est pas joignable en SSH, donc le plugin ne peut pas l\'installer par le réseau. Une clé USB le fait à la place, une seule fois. Les mises à jour se feront ensuite seules, depuis Emby, sans SSH.',
             viStick: 'Préparer une clé USB',
             viWhyNoSsh: 'Pourquoi pas de SSH ? Le SSH ne fait pas partie du jailbreak : il vient d\'un mod facultatif (par exemple jb_overlay ou SuperSub). Il n\'est pas nécessaire ici.',
-            viPassword: 'Le SSH de cet OPPO refuse le mot de passe root indiqué dans Avancé. Corrige-le pour installer par le réseau, ou utilise une clé USB.',
+            viPassword: 'Le SSH de cet OPPO refuse le mot de passe root indiqué dans Avancé. Corrigez-le pour installer par le réseau, ou utilisez une clé USB.',
             viOtherPatch: 'Le patch du lecteur {0} d\'une autre application est sur cet OPPO, mais son vidinfo ne répond pas (coupé dans son menu Setup ?). Il est laissé tel quel.',
-            viEmbySilent: 'vidinfo installé par Emby ne répond pas : redémarre le lecteur, ou installe-le à nouveau.',
-            viOff: 'Cet OPPO ne répond pas (éteint ou injoignable) : allume-le et rouvre cette page.',
+            viEmbySilent: 'vidinfo installé par Emby ne répond pas : redémarrez le lecteur, ou installez-le à nouveau.',
+            viOff: 'Cet OPPO ne répond pas (éteint ou injoignable) : allumez-le et rouvrez cette page.',
             viNoPatch: 'Le patch du lecteur qui installe vidinfo seul n\'est pas encore publié{0} : l\'installation viendra avec sa sortie.',
             viNoPatchVersion: ' (dernière version publiée : patch {0})',
-            viStickHelp: 'Clé USB : décompresse le fichier à la racine d\'une clé USB (FAT32) : le dossier AutoScript doit être à sa racine. Branche la clé sur le port USB arrière de l\'OPPO jailbreaké, allumé. Le lecteur l\'installe tout seul et ouvre son tiroir quand c\'est fini (une minute au plus) : retire alors la clé. Si le tiroir ne s\'ouvre pas, éteins puis rallume le lecteur avec la clé branchée. Les mises à jour viendront ensuite de {0}.'
+            viStickHelp: 'Clé USB : décompressez le fichier à la racine d\'une clé USB (FAT32) : le dossier AutoScript doit être à sa racine. Branchez la clé sur le port USB arrière de l\'OPPO jailbreaké, allumé. Le lecteur l\'installe tout seul et ouvre son tiroir quand c\'est fini (une minute au plus) : retirez alors la clé. Si le tiroir ne s\'ouvre pas, éteignez puis rallumez le lecteur avec la clé branchée. Les mises à jour viendront ensuite de {0}.'
         }
     };
 
@@ -672,7 +674,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             var installBtn = '<button is="emby-button" type="button" class="raised btnViInstall" data-address="' + esc(p.Address) + '"><span>' + esc(t('viInstall')) + '</span></button>';
             var stickBtn = '<button is="emby-button" type="button" class="raised btnViStick"><span>' + esc(t('viStick')) + '</span></button>';
             if (p.State === 'active') {
-                lines.push('<div class="viLine">' + esc(fmt(t('viActive'), p.Version || '?', t(p.By === 'emby' ? 'viByEmby' : p.By === 'music' ? 'viByMusic' : 'viByDvmkv')) + stale) + '</div>');
+                lines.push('<div class="viLine">' + esc(fmt(t('viActive'), p.Version || '?', t(p.By === 'emby' ? 'viByEmby' : p.By === 'music' ? 'viByMusic' : p.By === 'dac' ? 'viByDac' : p.By === 'patch' ? 'viByPatch' : 'viByDvmkv')) + stale) + '</div>');
                 if (p.LastUpdate && /^failed/.test(p.LastUpdate)) lines.push('<p>' + esc(fmt(t('viLastFailed'), p.LastUpdate.replace(/^failed: ?/, ''))) + '</p>');
             } else if (p.State === 'missing') {
                 lines.push('<div class="viLine">' + esc(t('viMissing') + stale) + '</div>');
@@ -693,6 +695,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
                 lines.push('<div class="viLine">' + esc(t('viOff')) + '</div>');
             }
             var name = (res.Players.length > 1 ? esc(p.Name) + ' (' + esc(p.Address) + ') — ' : '');
+            if (buttons) lines.push('<p><em>' + esc(t('viOnly205')) + '</em></p>');
             if (name) lines[0] = lines[0].replace(/^<div class="viLine">/, '<div class="viLine">' + name);
             return { stick: stick, html: '<div class="vidinfoPlayer">' + lines.join('') + buttons + '<div class="viResult"></div></div>' };
         }

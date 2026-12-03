@@ -12,7 +12,9 @@
   every start (`/emby/Oppo/Patch/api/oppo-patch/…`, the same requests as OPPO USB Music answers, without an Emby
   account) and installs it by itself. A player whose patch another app installed is left alone. One log line per
   player at each Emby start says what its vidinfo is. `OPPO_PATCH_DIR` (an AutoScript folder) replaces the patch
-  from GitHub, to try one before its release.
+  from GitHub, to try one before its release. **UDP-205 only for now** (the patch's installer requires a UDP-205 on
+  firmware 65-0131). The page tells who provides an active vidinfo: Emby, OPPO USB Music, the Windows app (OPPO DAC
+  7.1) or, when that cannot be read (no SSH), the player patch; the SSH read is cached (a day at most).
 
 ## v0.26.1
 
