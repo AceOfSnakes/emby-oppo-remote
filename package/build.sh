@@ -51,6 +51,8 @@ if [[ "${PKG_VER,,}" =~ ^([0-9]+\.[0-9]+\.[0-9]+)[-._]?beta([0-9]*)$ ]]; then
 else
     IS_BETA="no"
     INFO_VER="$PKG_VER"
+    # a release gets build number 1000, above its betas (0001..0999): DSM then takes 0.2.0 as newer than 0.2.0-beta1
+    [[ "$PKG_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && INFO_VER="${PKG_VER}-1000"
 fi
 
 SPK_FILE="${PKG_NAME}-${PKG_VER}.spk"
