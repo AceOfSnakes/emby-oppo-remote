@@ -329,9 +329,9 @@ namespace Emby.Oppo
                 {
                     await Task.Delay(1000, partCt).ConfigureAwait(false);
                     state = await oppo.QueryPlayback(partCt).ConfigureAwait(false);
-                } while (!IsSessionState(state) && DateTime.UtcNow < deadline);
+                } while (!IsStartedState(state) && DateTime.UtcNow < deadline);
 
-                if (!IsSessionState(state))
+                if (!IsStartedState(state))
                 {
                     _logger.Error("OPPO: playback of {0}{1} did not start in time (state \"{2}\")", title, label, state);
                     return PartEnd.Failed;
@@ -479,16 +479,23 @@ namespace Emby.Oppo
             }
 
             // The mod reads the image within a second or two: if the player has not asked for it after 6 s,
-            // DLNA is not going to work (mod off, port blocked…). Otherwise allow 45 s for the disc to start.
+            // DLNA is not going to work (mod off, port blocked…). Otherwise allow 45 s for the disc to start, and
+            // up to 3 minutes while the player still reads the file: a large MKV takes longer than 45 s, and the
+            // fallback to the share cut it short (1143 requests in 45 s, state still "STOP", 2026-11-28).
             var started = DateTime.UtcNow;
             var deadline = started.AddSeconds(45);
+            var hardDeadline = started.AddSeconds(180);
             int connectionsBefore = DiscServer.Connections;
+            int lastRequests = 0;
+            var lastRead = started;
             string state = "";
-            while (DateTime.UtcNow < deadline)
+            while (DateTime.UtcNow < deadline || (DateTime.UtcNow < hardDeadline && DateTime.UtcNow - lastRead < TimeSpan.FromSeconds(15)))
             {
                 await Task.Delay(1000, ct).ConfigureAwait(false);
+                int requests = DiscServer.RequestCount(url);
+                if (requests != lastRequests) { lastRequests = requests; lastRead = DateTime.UtcNow; }
                 state = await oppo.QueryPlayback(ct).ConfigureAwait(false);
-                if (IsSessionState(state) && state != "LOADING")
+                if (IsStartedState(state) && state != "LOADING")
                 {
                     _logger.Info("OPPO: started over DLNA in {0} s ({1} requests to the server)", (int)(DateTime.UtcNow - started).TotalSeconds, DiscServer.RequestCount(url));
                     return true;
@@ -1097,6 +1104,15 @@ namespace Emby.Oppo
         /// Home states (HOME MENU, MEDIA CENTER, SCREEN SAVER, NO DISC, SETUP) and no response
         /// mean playback has ended.
         /// </summary>
+        /// <summary>
+        /// A playback that has started. "CLOSE" and "OPEN" are the player closing or opening a medium: taken for a
+        /// start, a film that never played was reported as started (large MKV over DLNA, 2026-11-28).
+        /// </summary>
+        private static bool IsStartedState(string state)
+        {
+            return IsSessionState(state) && state != "CLOSE" && state != "OPEN";
+        }
+
         private static bool IsSessionState(string state)
         {
             if (string.IsNullOrEmpty(state)) return false;
