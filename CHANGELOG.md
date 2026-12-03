@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.27.0-beta2
+
+**Beta** (pre-release). The vidinfo line shows the player patch's version (or none), no longer vidinfo's own build number inherited from oppo-dv-mkv.
+
 ## v0.27.0-beta1
 
 **Beta** (pre-release: the settings page's **Update** keeps offering v0.26.1; install this one by hand). The installation needs the player patch with its Emby mode, not published yet: until then the section shows vidinfo's state only.
