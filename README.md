@@ -4,6 +4,8 @@ Two Emby Server plugins and an Android app to play your library on an **OPPO UDP
 
 Written from scratch using the OPPO's public IP control protocol and Emby's public plugin API. No third-party code is included.
 
+**New in 0.27: vidinfo installed by the plugin.** On a jailbroken UDP-205, *Player → Player information (vidinfo)* installs it (over SSH, or with a USB stick when the player has no SSH) and keeps it up to date (see [vidinfo](#jailbreak-vidinfo)).
+
 **New in 0.26.1: a Synology package.** With Emby Server from Package Center, `EmbyOppoIntegration-<version>.spk` installs both plugins through **Package Center → Manual Install** (see [On a Synology NAS](#on-a-synology-nas)).
 
 **New in 0.26: several OPPO players** in Emby's **Play on…** menu, each under its own name (*Player → Other OPPO players*).
@@ -150,10 +152,12 @@ Nothing changes on the player's screen or sound: what is installed is the [UDP-2
 
 Already there: a player with OPPO USB Music's player patch, or with the oppo-dv-mkv mod, already has vidinfo; the page says so ("updated by OPPO USB Music", "installed by the Windows app (OPPO DAC 7.1)", "provided by oppo-dv-mkv"; with SSH the plugin reads the patch's menu.conf, once a day at most, to tell which app provided it, else "provided by the player patch") and the plugin leaves it alone.
 
-<!-- Screenshot to take on the real setup: the settings page's "Player information (vidinfo)" block (one player
-     active, updated by Emby). Planned file: docs/screenshots/settings-vidinfo.jpg -->
-<!-- Screenshot to take on the real setup: the remote's OPPO line during a film with vidinfo (coloured picture labels).
-     Planned file: docs/screenshots/phone-oppo-line-vidinfo.jpg -->
+The settings page, on a player without SSH (left) and with vidinfo running (right):
+
+<p>
+  <img src="docs/screenshots/settings-vidinfo-usb-stick.png" width="440" alt="Player information (vidinfo): not installed, no SSH, Prepare a USB stick">
+  <img src="docs/screenshots/settings-vidinfo-active.png" width="440" alt="Player information (vidinfo): active, player patch 1.5">
+</p>
 
 ### Jailbreak: turn the overlay's Telnet off
 

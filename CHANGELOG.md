@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.27.0
+
+Stable release: everything since v0.26.1 (betas 0.27.0-beta1 and 0.27.0-beta2). The settings page's **Update** offers
+it. Needs the UDP-205 player patch 1.5 (published) for the installation.
+
+- **vidinfo installed and kept up to date by the plugin.** *Dashboard → Plugins → OPPO → Player → Player information
+  (vidinfo)* shows, for each player (the main one and the other OPPO players), whether vidinfo answers and who keeps it
+  up to date (Emby, OPPO USB Music's player patch, oppo-dv-mkv), the last known state while a player is off, or how
+  to install it: **Install on the OPPO** over SSH when the player lets the plugin in (the root password under
+  *Advanced*), else **Prepare a USB stick** (a zip for the root of a stick, no SSH needed). What is installed is the
+  UDP-205 player patch (run51/oppo-udp205-usb-dac-7.1, latest release, patch 1.5 or later) in its vidinfo-only
+  configuration: nothing changes on the player's screen or sound. The player then asks Emby for a newer version at
+  every start (`/emby/Oppo/Patch/api/oppo-patch/…`, the same requests as OPPO USB Music answers, without an Emby
+  account) and installs it by itself. A player whose patch another app installed is left alone. One log line per
+  player at each Emby start says what its vidinfo is. `OPPO_PATCH_DIR` (an AutoScript folder) replaces the patch
+  from GitHub, to try one before its release. **UDP-205 only for now** (the patch's installer requires a UDP-205 on
+  firmware 65-0131). The page tells who provides an active vidinfo: Emby, OPPO USB Music, the Windows app (OPPO DAC
+  7.1) or, when that cannot be read (no SSH), the player patch; the SSH read is cached (a day at most).
+- The vidinfo line shows the player patch's version (e.g. "active, player patch 1.5"), not vidinfo's own build number.
+- Emby.Oppo 0.27.0, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
+  <img src="https://raw.githubusercontent.com/run51/emby-oppo-remote/main/docs/screenshots/settings-vidinfo-usb-stick.png" width="440" alt="vidinfo: not installed, no SSH, Prepare a USB stick">
+  <img src="https://raw.githubusercontent.com/run51/emby-oppo-remote/main/docs/screenshots/settings-vidinfo-active.png" width="440" alt="vidinfo: active">
+
 ## v0.27.0-beta2
 
 **Beta** (pre-release). The vidinfo line shows the player patch's version (or none), no longer vidinfo's own build number inherited from oppo-dv-mkv.
