@@ -135,9 +135,23 @@ On a jailbroken player with the jb_overlay (SSH on port 22), the plugin can rest
 
 For a disc (ISO or Blu-ray folder), the player gives its picture (resolution, frame rate, bit depth, HDR of the source) nowhere but in its kernel log, for about 30 seconds after the start. With SSH set up as above, the plugin reads that log (read only) when a movie starts and shows it on the playback screen. Files (MKV, MP4) do not need it: the player's HTTP interface gives their resolution and frame rate.
 
-### Jailbreak: vidinfo (beta)
+### Jailbreak: vidinfo
 
-`vidinfo` is a small program for the oppo-dv-mkv mod, proposed to its author and not in the mod's releases yet. It keeps the player's kernel log and answers over HTTP (port 8436) what the player decodes and sends out. When it answers, the plugin uses it instead of SSH: the OPPO line shows the picture as coloured labels from the first seconds of a film, and the remote warns when the film's sound goes to the TV instead of the amplifier (amplifier set up in Home Assistant). Without it, nothing changes.
+`vidinfo` is a small program that runs on the player (UDP-205, jailbroken, on OPPO's last firmware). It keeps the player's kernel log and answers over HTTP (port 8436) what the player decodes and sends out. When it answers, the plugin uses it instead of SSH: the OPPO line shows the picture as coloured labels (resolution, frame rate, bit depth, HDR / Dolby Vision) from the first seconds of a film, discs and files alike, and the remote warns when the film's sound goes to the TV instead of the amplifier (amplifier set up in Home Assistant).
+
+The plugin installs it: *Dashboard → Plugins → OPPO → Player → Player information (vidinfo)* shows, for each player, whether vidinfo is active and who keeps it up to date, or offers to install it:
+
+- **Install on the OPPO** when the player lets the plugin in over SSH (root password under *Advanced*): installed over the network, without a USB stick;
+- otherwise **Prepare a USB stick**: a zip to unzip at the root of a USB stick (FAT32); plug the stick into the rear USB port of the jailbroken OPPO while it is on, and remove it when the player opens its tray (a minute at most). SSH is not needed: it is not part of the jailbreak but comes from an optional mod (jb_overlay, SuperSub…).
+
+Nothing changes on the player's screen or sound: what is installed is the [UDP-205 player patch](https://github.com/run51/oppo-udp205-usb-dac-7.1) in its vidinfo-only configuration (no Setup menu, no Home tile, nothing on channels 3-8). vidinfo then starts with the player, and the player asks Emby for a newer version at every start and installs it by itself (the plugin takes the patch from that project's latest release on GitHub, at most once a day). The Emby server must be reachable from the player over HTTP (its address is in the stick and shown on the page; in Docker, publish Emby's port on the host's network).
+
+Already there: a player with OPPO USB Music's player patch, or with the oppo-dv-mkv mod, already has vidinfo; the page says so ("updated by OPPO USB Music", "provided by oppo-dv-mkv") and the plugin leaves it alone.
+
+<!-- Screenshot to take on the real setup: the settings page's "Player information (vidinfo)" block (one player
+     active, updated by Emby). Planned file: docs/screenshots/settings-vidinfo.jpg -->
+<!-- Screenshot to take on the real setup: the remote's OPPO line during a film with vidinfo (coloured picture labels).
+     Planned file: docs/screenshots/phone-oppo-line-vidinfo.jpg -->
 
 ### Jailbreak: turn the overlay's Telnet off
 

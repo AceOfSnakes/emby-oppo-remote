@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **vidinfo installed and kept up to date by the plugin.** *Dashboard → Plugins → OPPO → Player → Player information
+  (vidinfo)* shows, for each player (the main one and the other OPPO players), whether vidinfo answers and who keeps it
+  up to date (Emby, OPPO USB Music's player patch, oppo-dv-mkv), the last known state while a player is off, or how
+  to install it: **Install on the OPPO** over SSH when the player lets the plugin in (the root password under
+  *Advanced*), else **Prepare a USB stick** (a zip for the root of a stick, no SSH needed). What is installed is the
+  UDP-205 player patch (run51/oppo-udp205-usb-dac-7.1, latest release, patch 1.5 or later) in its vidinfo-only
+  configuration: nothing changes on the player's screen or sound. The player then asks Emby for a newer version at
+  every start (`/emby/Oppo/Patch/api/oppo-patch/…`, the same requests as OPPO USB Music answers, without an Emby
+  account) and installs it by itself. A player whose patch another app installed is left alone. One log line per
+  player at each Emby start says what its vidinfo is. `OPPO_PATCH_DIR` (an AutoScript folder) replaces the patch
+  from GitHub, to try one before its release.
+
 ## v0.26.1
 
 Stable release: 0.26.1-beta1, a Synology package and the plugins' icons in Emby. The settings page's **Update** offers

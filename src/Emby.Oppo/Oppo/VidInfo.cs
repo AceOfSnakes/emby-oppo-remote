@@ -12,7 +12,8 @@ using MediaBrowser.Model.Serialization;
 namespace Emby.Oppo.Oppo
 {
     /// <summary>
-    /// What the player decodes and sends out, from oppo-dv-mkv's vidinfo (jailbroken player: http://PLAYER:8436/info).
+    /// What the player decodes and sends out, from vidinfo (jailbroken player: http://PLAYER:8436/info; oppo-dv-mkv's,
+    /// or the player patch's that this plugin installs and keeps up to date, see <see cref="PlayerPatch"/>).
     /// It reads the video driver's own status and keeps the decoder's log lines from the boot on, so the picture is known
     /// from the first seconds of a film, for discs and files alike, without SSH. A player without it answers nothing:
     /// asked again only every few minutes then.
@@ -93,7 +94,8 @@ namespace Emby.Oppo.Oppo
                 using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
                     info = json.DeserializeFromString<Info>(await reader.ReadToEndAsync().ConfigureAwait(false));
                 if (info == null) return null;
-                if (e.LastOk == DateTime.MinValue) logger.Info("OPPO: oppo-dv-mkv's vidinfo answers ({0}): the picture comes from it", host);
+                // Debug: the Info line per player and per Emby start is OppoEntryPoint's (vidinfo and who keeps it).
+                if (e.LastOk == DateTime.MinValue) logger.Debug("OPPO: vidinfo answers ({0}): the picture comes from it", host);
                 e.Info = info; e.At = e.LastOk = DateTime.UtcNow;
                 return info;
             }

@@ -49,6 +49,7 @@ namespace Emby.Oppo
             _mediaEncoder = mediaEncoder;
             _paths = paths;
             Oppo.SoundWatch.LogDirectory = paths.LogDirectoryPath;   // the player's log is saved there when the sound is lost
+            Oppo.PlayerPatch.Configure(paths, json, logManager.GetLogger("Oppo"));
             Current = this;
             L10n.ServerConfig = serverConfig;
             _userManager = userManager;
@@ -73,6 +74,45 @@ namespace Emby.Oppo
                 _logger.ErrorException("OPPO: could not migrate legacy settings", ex);
             }
             _timer = new Timer(_ => Register(), null, TimeSpan.FromSeconds(10), TimeSpan.FromMinutes(1));
+            _vidinfoTimer = new Timer(_ => System.Threading.Tasks.Task.Run(VidinfoAtStart), null, TimeSpan.FromSeconds(90), Timeout.InfiniteTimeSpan);
+        }
+
+        private Timer _vidinfoTimer;
+
+        /// <summary>
+        /// Once per Emby start, 90 s in: the player patch made ready (the players ask for their updates at their own
+        /// start), and one log line per player saying what its vidinfo is (no SSH: the settings page tries that).
+        /// </summary>
+        private async System.Threading.Tasks.Task VidinfoAtStart()
+        {
+            try
+            {
+                await Oppo.PlayerPatch.Ensure().ConfigureAwait(false);
+                var config = Plugin.Instance.Configuration;
+                var players = new List<PlayerSettings> { config.MainPlayer() };
+                players.AddRange(config.ExtraPlayers ?? Array.Empty<PlayerSettings>());
+                foreach (var player in players)
+                {
+                    if (player == null || string.IsNullOrWhiteSpace(player.Address)) continue;
+                    string address = player.Address.Trim();
+                    var probe = await Oppo.PlayerPatch.Check(address, null).ConfigureAwait(false);
+                    var seen = probe.Seen;
+                    string what;
+                    if (seen != null && seen.State == "active")
+                        what = "vidinfo " + seen.Version + (seen.By == "emby" ? ", kept up to date by Emby (player patch)"
+                            : seen.By == "music" ? ", with the player patch from OPPO USB Music" : ", from oppo-dv-mkv")
+                            + (probe.Off ? " (last seen " + DateTimeOffset.FromUnixTimeSeconds(seen.At).ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "; the player does not answer now)" : "");
+                    else if (probe.Off)
+                        what = "does not answer (off or not reachable): vidinfo not checked";
+                    else
+                        what = "vidinfo not installed: Dashboard > Plugins > OPPO > Player installs it";
+                    _logger.Info("OPPO: player \"{0}\" ({1}): {2}", player.Name, address, what);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Debug("OPPO: vidinfo check at start: {0}", ex.Message);
+            }
         }
 
         /// <summary>
@@ -201,6 +241,7 @@ namespace Emby.Oppo
         {
             _libraryManager.ItemUpdated -= OnItemUpdated;
             _timer?.Dispose();
+            _vidinfoTimer?.Dispose();
         }
     }
 }

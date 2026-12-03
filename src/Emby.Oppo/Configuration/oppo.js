@@ -103,7 +103,29 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             discoverFailed: 'The search failed. Check the OPPO address.',
             pickShare: 'Choose a share first.',
             testing: 'Testing…',
-            testError: '✘ Error during the test.'
+            testError: '✘ Error during the test.',
+            viTitle: 'Player information (vidinfo)',
+            viHelp: 'On a jailbroken UDP-205, vidinfo tells the plugin what the player decodes and sends out (picture, HDR, sound) from the first seconds of a film. Nothing changes on the player\'s screen or sound.',
+            viChecking: 'Checking vidinfo on the players… (up to 30 s)',
+            viCheckFailed: 'vidinfo could not be checked.',
+            viActive: 'Player information (vidinfo): active, version {0}, {1}',
+            viByEmby: 'updated by Emby', viByMusic: 'updated by OPPO USB Music', viByDvmkv: 'provided by oppo-dv-mkv',
+            viStale: ' (last seen {0}: the player does not answer now)',
+            viLastFailed: 'Its last update from Emby failed: {0}',
+            viMissing: 'Player information (vidinfo): not installed',
+            viInstall: 'Install on the OPPO',
+            viInstallHelp: 'installed over the network (SSH), without a USB stick. Updates then happen by themselves, from Emby.',
+            viInstalling: 'Installing… (up to a minute)',
+            viNoSsh: 'This OPPO cannot be reached over SSH, so the plugin cannot install it over the network. A USB stick does it instead, once. Updates then happen by themselves, from Emby, without SSH.',
+            viStick: 'Prepare a USB stick',
+            viWhyNoSsh: 'Why no SSH? SSH is not part of the jailbreak: it comes from an optional mod (for example jb_overlay or SuperSub). It is not needed here.',
+            viPassword: 'This OPPO\'s SSH refuses the root password given under Advanced. Fix it to install over the network, or use a USB stick.',
+            viOtherPatch: 'The player patch {0} from another app is on this OPPO, but its vidinfo does not answer (switched off in its Setup menu?). It is left as it is.',
+            viEmbySilent: 'vidinfo installed by Emby does not answer: restart the player, or install it again.',
+            viOff: 'This OPPO does not answer (off or not reachable): turn it on and open this page again.',
+            viNoPatch: 'The player patch that installs vidinfo alone is not published yet{0}: installing comes with its release.',
+            viNoPatchVersion: ' (latest release: patch {0})',
+            viStickHelp: 'USB stick: unzip the file at the root of a USB stick (FAT32): the AutoScript folder must be at its root. Plug the stick into the rear USB port of the jailbroken OPPO while it is on. The player installs it by itself and opens its tray when it is done (a minute at most): then remove the stick. If the tray does not open, switch the player off and on again with the stick in. Updates will then come from {0}.'
         },
         fr: {
             extraPlayers: 'Autres lecteurs OPPO',
@@ -203,7 +225,29 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             discoverFailed: 'La recherche a échoué. Vérifiez l\'adresse de l\'OPPO.',
             pickShare: 'Choisissez d\'abord un partage.',
             testing: 'Test en cours…',
-            testError: '✘ Erreur pendant le test.'
+            testError: '✘ Erreur pendant le test.',
+            viTitle: 'Infos du lecteur (vidinfo)',
+            viHelp: 'Sur un UDP-205 jailbreaké, vidinfo dit au plugin ce que le lecteur décode et envoie (image, HDR, son), dès les premières secondes d\'un film. Rien ne change à l\'écran ni au son du lecteur.',
+            viChecking: 'Vérification de vidinfo sur les lecteurs… (jusqu\'à 30 s)',
+            viCheckFailed: 'vidinfo n\'a pas pu être vérifié.',
+            viActive: 'Infos du lecteur (vidinfo) : actif, version {0}, {1}',
+            viByEmby: 'mis à jour par Emby', viByMusic: 'mis à jour par OPPO USB Music', viByDvmkv: 'fourni par oppo-dv-mkv',
+            viStale: ' (vu le {0} : le lecteur ne répond pas en ce moment)',
+            viLastFailed: 'Sa dernière mise à jour depuis Emby a échoué : {0}',
+            viMissing: 'Infos du lecteur (vidinfo) : non installé',
+            viInstall: 'Installer sur l\'OPPO',
+            viInstallHelp: 'installé par le réseau (SSH), sans clé USB. Les mises à jour se feront ensuite seules, depuis Emby.',
+            viInstalling: 'Installation… (jusqu\'à une minute)',
+            viNoSsh: 'Cet OPPO n\'est pas joignable en SSH, donc le plugin ne peut pas l\'installer par le réseau. Une clé USB le fait à la place, une seule fois. Les mises à jour se feront ensuite seules, depuis Emby, sans SSH.',
+            viStick: 'Préparer une clé USB',
+            viWhyNoSsh: 'Pourquoi pas de SSH ? Le SSH ne fait pas partie du jailbreak : il vient d\'un mod facultatif (par exemple jb_overlay ou SuperSub). Il n\'est pas nécessaire ici.',
+            viPassword: 'Le SSH de cet OPPO refuse le mot de passe root indiqué dans Avancé. Corrige-le pour installer par le réseau, ou utilise une clé USB.',
+            viOtherPatch: 'Le patch du lecteur {0} d\'une autre application est sur cet OPPO, mais son vidinfo ne répond pas (coupé dans son menu Setup ?). Il est laissé tel quel.',
+            viEmbySilent: 'vidinfo installé par Emby ne répond pas : redémarre le lecteur, ou installe-le à nouveau.',
+            viOff: 'Cet OPPO ne répond pas (éteint ou injoignable) : allume-le et rouvre cette page.',
+            viNoPatch: 'Le patch du lecteur qui installe vidinfo seul n\'est pas encore publié{0} : l\'installation viendra avec sa sortie.',
+            viNoPatchVersion: ' (dernière version publiée : patch {0})',
+            viStickHelp: 'Clé USB : décompresse le fichier à la racine d\'une clé USB (FAT32) : le dossier AutoScript doit être à sa racine. Branche la clé sur le port USB arrière de l\'OPPO jailbreaké, allumé. Le lecteur l\'installe tout seul et ouvre son tiroir quand c\'est fini (une minute au plus) : retire alors la clé. Si le tiroir ne s\'ouvre pas, éteins puis rallume le lecteur avec la clé branchée. Les mises à jour viendront ensuite de {0}.'
         }
     };
 
@@ -618,6 +662,79 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             return false;
         });
 
+        // vidinfo on each player (GET Oppo/Vidinfo/Status): active and who keeps it up to date, else what installing it
+        // needs: SSH (Install on the OPPO) or a USB stick (a zip with this server's address for the updates).
+        function vidinfoRowHtml(p, res) {
+            var lines = [], buttons = '', stick = false;
+            var ready = res.PatchReady;
+            var noPatch = '<p>' + esc(fmt(t('viNoPatch'), res.PatchVersion ? fmt(t('viNoPatchVersion'), res.PatchVersion) : '')) + '</p>';
+            var stale = p.Stale && p.At ? fmt(t('viStale'), new Date(p.At * 1000).toLocaleString()) : '';
+            var installBtn = '<button is="emby-button" type="button" class="raised btnViInstall" data-address="' + esc(p.Address) + '"><span>' + esc(t('viInstall')) + '</span></button>';
+            var stickBtn = '<button is="emby-button" type="button" class="raised btnViStick"><span>' + esc(t('viStick')) + '</span></button>';
+            if (p.State === 'active') {
+                lines.push('<div class="viLine">' + esc(fmt(t('viActive'), p.Version || '?', t(p.By === 'emby' ? 'viByEmby' : p.By === 'music' ? 'viByMusic' : 'viByDvmkv')) + stale) + '</div>');
+                if (p.LastUpdate && /^failed/.test(p.LastUpdate)) lines.push('<p>' + esc(fmt(t('viLastFailed'), p.LastUpdate.replace(/^failed: ?/, ''))) + '</p>');
+            } else if (p.State === 'missing') {
+                lines.push('<div class="viLine">' + esc(t('viMissing') + stale) + '</div>');
+                if (p.Ssh === 'ok' && p.PatchVersion && p.PatchApp !== 'emby') {
+                    lines.push('<p>' + esc(fmt(t('viOtherPatch'), p.PatchVersion)) + '</p>');
+                } else if (p.Ssh === 'ok') {
+                    if (p.PatchVersion) lines.push('<p>' + esc(t('viEmbySilent')) + '</p>');
+                    if (ready) { buttons = installBtn; lines.push('<p>' + esc(t('viInstallHelp')) + '</p>'); } else lines.push(noPatch);
+                } else if (p.Ssh === 'password') {
+                    lines.push('<p>' + esc(t('viPassword')) + '</p>');
+                    if (ready) { buttons = stickBtn; stick = true; } else lines.push(noPatch);
+                } else {
+                    lines.push('<p>' + esc(t('viNoSsh')) + '</p>');
+                    if (ready) { buttons = stickBtn; stick = true; } else lines.push(noPatch);
+                    lines.push('<p>' + esc(t('viWhyNoSsh')) + '</p>');
+                }
+            } else {
+                lines.push('<div class="viLine">' + esc(t('viOff')) + '</div>');
+            }
+            var name = (res.Players.length > 1 ? esc(p.Name) + ' (' + esc(p.Address) + ') — ' : '');
+            if (name) lines[0] = lines[0].replace(/^<div class="viLine">/, '<div class="viLine">' + name);
+            return { stick: stick, html: '<div class="vidinfoPlayer">' + lines.join('') + buttons + '<div class="viResult"></div></div>' };
+        }
+        function loadVidinfo() {
+            var box = view.querySelector('.vidinfoPlayers'), help = view.querySelector('.vidinfoStickHelp');
+            box.textContent = t('viChecking');
+            help.hidden = true;
+            ApiClient.getJSON(ApiClient.getUrl('Oppo/Vidinfo/Status')).then(function (res) {
+                var rows = (res.Players || []).map(function (p) { return vidinfoRowHtml(p, res); });
+                box.innerHTML = rows.map(function (r) { return r.html; }).join('');
+                if (rows.some(function (r) { return r.stick; })) {
+                    help.textContent = fmt(t('viStickHelp'), res.ServerUrl || '');
+                    help.hidden = false;
+                }
+            }, function () { box.textContent = t('viCheckFailed'); });
+        }
+        view.querySelector('.vidinfoPlayers').addEventListener('click', function (e) {
+            var install = e.target.closest('.btnViInstall'), stick = e.target.closest('.btnViStick');
+            if (stick) {
+                // A plain download: the access token goes in the URL (an <a> cannot send Emby's header).
+                var a = document.createElement('a');
+                a.href = ApiClient.getUrl('Oppo/Vidinfo/UsbStick', { api_key: ApiClient.accessToken() });
+                a.download = 'emby-oppo-vidinfo-usb-stick.zip';
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            } else if (install) {
+                var out = install.parentNode.querySelector('.viResult');
+                install.disabled = true;
+                out.textContent = t('viInstalling');
+                ApiClient.ajax({
+                    type: 'POST',
+                    url: ApiClient.getUrl('Oppo/Vidinfo/Install'),
+                    data: JSON.stringify({ Address: install.getAttribute('data-address') }),
+                    contentType: 'application/json',
+                    dataType: 'json'
+                }).then(function (r) {
+                    out.textContent = r.Message || '';
+                    install.disabled = false;
+                    if (r.Success) setTimeout(loadVidinfo, 4000);
+                }, function () { out.textContent = t('testError'); install.disabled = false; });
+            }
+        });
+
         // Version and updates (GitHub releases)
         function fmt(text) { var args = arguments; return text.replace(/\{(\d)\}/g, function (m, i) { return args[+i + 1] != null ? args[+i + 1] : ''; }); }
         function showUpdate(info, message) {
@@ -655,6 +772,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
         view.addEventListener('viewshow', function () {
             translatePage(view);
             checkUpdate();
+            loadVidinfo();
             var remoteUrl = ApiClient.getUrl('Oppo/Remote');
             view.querySelector('.lnkOppoRemote').href = remoteUrl;
             view.querySelector('.txtOppoRemoteUrl').textContent = remoteUrl;

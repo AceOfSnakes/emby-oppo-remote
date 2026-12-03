@@ -17,6 +17,10 @@
             .oppoConfigForm .oppoMode p { margin: .3em 0 0; opacity: .7; font-size: .92em; }
             .oppoConfigForm .oppoHint { border-left: 3px solid #52b54b; background: rgba(82, 181, 75, .08); padding: .6em .9em; margin: .8em 0; }
             .oppoConfigForm .testDlnaStatus { white-space: pre-line; }
+            .oppoConfigForm .vidinfoPlayer { margin: 0 0 1.2em; }
+            .oppoConfigForm .vidinfoPlayer .viLine { font-weight: 600; }
+            .oppoConfigForm .vidinfoPlayer p { margin: .4em 0; }
+            .oppoConfigForm .vidinfoPlayer .viResult { white-space: pre-line; }
         </style>
         <form class="oppoConfigForm auto-center padded-top">
 
@@ -39,6 +43,14 @@
                     <button is="emby-button" type="button" class="raised btnAddPlayer"><span data-i18n="addPlayer">Add a player</span></button>
                 </div>
             </details>
+
+            <!-- vidinfo on each player (0.27): installed and kept up to date by the plugin (the player patch, vidinfo only). -->
+            <div class="oppoVidinfo" style="margin:1.5em 0 2em;">
+                <h3 style="margin:0 0 .4em;" data-i18n="viTitle">Player information (vidinfo)</h3>
+                <div class="fieldDescription" style="margin-bottom:1em;" data-i18n="viHelp">On a jailbroken UDP-205, vidinfo tells the plugin what the player decodes and sends out (picture, HDR, sound) from the first seconds of a film. Nothing changes on the player's screen or sound.</div>
+                <div class="vidinfoPlayers fieldDescription"></div>
+                <div class="vidinfoStickHelp oppoHint" hidden></div>
+            </div>
 
             <h2 class="sectionTitle" data-i18n="playMode">How the OPPO plays your films</h2>
             <div class="oppoModes" role="radiogroup">
