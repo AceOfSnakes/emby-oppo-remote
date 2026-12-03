@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.27.0-beta1
+
+**Beta** (pre-release: the settings page's **Update** keeps offering v0.26.1; install this one by hand). The installation needs the player patch with its Emby mode, not published yet: until then the section shows vidinfo's state only.
 
 - **vidinfo installed and kept up to date by the plugin.** *Dashboard → Plugins → OPPO → Player → Player information
   (vidinfo)* shows, for each player (the main one and the other OPPO players), whether vidinfo answers and who keeps it
