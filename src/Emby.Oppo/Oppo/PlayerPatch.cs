@@ -399,6 +399,8 @@ namespace Emby.Oppo.Oppo
             public string AppRead { get; set; }
             public long AppAt { get; set; }
             public string AppVersion { get; set; }
+            /// <summary>Active: vidinfo's own version (inherited from oppo-dv-mkv's source): logs only, never shown; Version is the player patch's.</summary>
+            public string VidinfoVersion { get; set; }
             /// <summary>Missing, SSH ok: oppo-dv-mkv is installed.</summary>
             public bool DvMkv { get; set; }
             public long At { get; set; }
@@ -571,15 +573,15 @@ namespace Emby.Oppo.Oppo
         /// The app of the patch's menu.conf behind an active "+usb" vidinfo, read over SSH (read only) at most once a day
         /// (an hour while unknown) and again when vidinfo's version changes; otherwise the remembered one.
         /// </summary>
-        private static async Task<(string App, long At, string Version)> AppBehind(string host, string password, string version)
+        private static async Task<(string App, long At, string Version, string Patch)> AppBehind(string host, string password, string version)
         {
             var last = LastSeen(host);
             if (last != null && last.AppVersion == version && last.AppAt > 0
                 && Now - last.AppAt < (string.IsNullOrEmpty(last.AppRead) ? 3600 : 86400))
-                return (last.AppRead ?? "", last.AppAt, version);
+                return (last.AppRead ?? "", last.AppAt, version, last.PatchVersion);
             var (outcome, output) = await OppoSsh.Run(host, password, SshLook, TimeSpan.FromSeconds(20)).ConfigureAwait(false);
             string app = outcome == OppoSsh.Outcome.Ok ? Field(output, "app") : "";
-            return (app, Now, version);
+            return (app, Now, version, outcome == OppoSsh.Outcome.Ok ? Field(output, "v") : "");
         }
 
         /// <summary>
@@ -592,14 +594,24 @@ namespace Emby.Oppo.Oppo
             string version = await VidinfoVersion(host).ConfigureAwait(false);
             if (version != null)
             {
-                string app = "";
+                string app = "", patchVersion = "";
                 long appAt = 0;
+                var known = LastSeen(host);
+                if (known != null && known.VidinfoVersion == version && !string.IsNullOrEmpty(known.PatchVersion)) patchVersion = known.PatchVersion;
                 if (probe.Report == null && password != null && version.IndexOf("+usb", StringComparison.Ordinal) >= 0)
-                    (app, appAt, _) = await AppBehind(host, password, version).ConfigureAwait(false);
+                {
+                    string v;
+                    (app, appAt, _, v) = await AppBehind(host, password, version).ConfigureAwait(false);
+                    if (!string.IsNullOrEmpty(v)) patchVersion = v;
+                }
                 string by = Who(version, probe.Report, app);
+                if (probe.Report != null && !string.IsNullOrEmpty(probe.Report.Version)) patchVersion = probe.Report.Version;
+                _logger.Debug("OPPO: {0}: vidinfo build {1}, player patch {2}", host, version, string.IsNullOrEmpty(patchVersion) ? "?" : patchVersion);
                 probe.Seen = new Seen
                 {
-                    Address = host, State = "active", By = by, Version = by == "emby" && probe.Report != null ? probe.Report.Version : version, At = Now,
+                    Address = host, State = "active", By = by, VidinfoVersion = version, At = Now,
+                    Version = by == "dvmkv" || string.IsNullOrEmpty(patchVersion) ? null : patchVersion,
+                    PatchVersion = patchVersion,
                     AppRead = app, AppAt = appAt, AppVersion = appAt > 0 ? version : null,
                 };
                 Remember(probe.Seen);

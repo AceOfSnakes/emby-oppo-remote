@@ -108,7 +108,8 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             viHelp: 'On a jailbroken UDP-205, vidinfo tells the plugin what the player decodes and sends out (picture, HDR, sound) from the first seconds of a film. Nothing changes on the player\'s screen or sound.',
             viChecking: 'Checking vidinfo on the players… (up to 30 s)',
             viCheckFailed: 'vidinfo could not be checked.',
-            viActive: 'Player information (vidinfo): active, version {0}, {1}',
+            viActive: 'Player information (vidinfo): active, {0}',
+            viPatchVer: 'player patch {0}, ',
             viByEmby: 'updated by Emby', viByMusic: 'updated by OPPO USB Music', viByDvmkv: 'provided by oppo-dv-mkv', viByDac: 'installed by the Windows app (OPPO DAC 7.1)', viByPatch: 'provided by the player patch',
             viOnly205: 'UDP-205 only for now.',
             viStale: ' (last seen {0}: the player does not answer now)',
@@ -231,7 +232,8 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             viHelp: 'Sur un UDP-205 jailbreaké, vidinfo dit au plugin ce que le lecteur décode et envoie (image, HDR, son), dès les premières secondes d\'un film. Rien ne change à l\'écran ni au son du lecteur.',
             viChecking: 'Vérification de vidinfo sur les lecteurs… (jusqu\'à 30 s)',
             viCheckFailed: 'vidinfo n\'a pas pu être vérifié.',
-            viActive: 'Infos du lecteur (vidinfo) : actif, version {0}, {1}',
+            viActive: 'Infos du lecteur (vidinfo) : actif, {0}',
+            viPatchVer: 'patch du lecteur {0}, ',
             viByEmby: 'mis à jour par Emby', viByMusic: 'mis à jour par OPPO USB Music', viByDvmkv: 'fourni par oppo-dv-mkv', viByDac: 'installé par l\'appli Windows (OPPO DAC 7.1)', viByPatch: 'fourni par le patch du lecteur',
             viOnly205: 'UDP-205 seulement pour l\'instant.',
             viStale: ' (vu le {0} : le lecteur ne répond pas en ce moment)',
@@ -674,7 +676,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             var installBtn = '<button is="emby-button" type="button" class="raised btnViInstall" data-address="' + esc(p.Address) + '"><span>' + esc(t('viInstall')) + '</span></button>';
             var stickBtn = '<button is="emby-button" type="button" class="raised btnViStick"><span>' + esc(t('viStick')) + '</span></button>';
             if (p.State === 'active') {
-                lines.push('<div class="viLine">' + esc(fmt(t('viActive'), p.Version || '?', t(p.By === 'emby' ? 'viByEmby' : p.By === 'music' ? 'viByMusic' : p.By === 'dac' ? 'viByDac' : p.By === 'patch' ? 'viByPatch' : 'viByDvmkv')) + stale) + '</div>');
+                lines.push('<div class="viLine">' + esc(fmt(t('viActive'), (p.By !== 'dvmkv' && p.Version ? fmt(t('viPatchVer'), p.Version) : '') + t(p.By === 'emby' ? 'viByEmby' : p.By === 'music' ? 'viByMusic' : p.By === 'dac' ? 'viByDac' : p.By === 'patch' ? 'viByPatch' : 'viByDvmkv')) + stale) + '</div>');
                 if (p.LastUpdate && /^failed/.test(p.LastUpdate)) lines.push('<p>' + esc(fmt(t('viLastFailed'), p.LastUpdate.replace(/^failed: ?/, ''))) + '</p>');
             } else if (p.State === 'missing') {
                 lines.push('<div class="viLine">' + esc(t('viMissing') + stale) + '</div>');
