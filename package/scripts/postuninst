@@ -1,28 +1,22 @@
 #!/bin/sh
 [ "$SYNOPKG_PKG_STATUS" = "UPGRADE" ] && exit 0
 
-EMBY_PLUGINS="/var/packages/EmbyServer/var/plugins"
 CFG_FILE="/var/packages/EmbyServer/var/.oppo_restart_cfg"
-REMOVED=""
 
-if [ -n "$SYNOPKG_PKGDEST" ] && [ -d "$EMBY_PLUGINS" ]; then
-    for dll in "${SYNOPKG_PKGDEST}"/*.dll; do
-        if [ -f "$dll" ]; then
-            name=$(basename "$dll")
-            if [ -f "${EMBY_PLUGINS}/${name}" ]; then
-                rm -f "${EMBY_PLUGINS}/${name}"
-                REMOVED="${REMOVED:+${REMOVED}, }${name}"
-            fi
-        fi
-    done
-fi
+# the plugins were taken out of Emby by preuninst
+REMOVED=$(cat /tmp/EmbyOppoIntegration.removed 2>/dev/null)
+rm -f /tmp/EmbyOppoIntegration.removed
 
 if [ -f "$CFG_FILE" ]; then
     . "$CFG_FILE"
     rm -f "$CFG_FILE"
 fi
 
+# The uninstall wizard's fields win when it ran (an emptied API key: restart manually)
+[ "${wizard_uninst_api_key+set}" = set ] && API_KEY="$wizard_uninst_api_key"
+[ -n "$wizard_uninst_port" ] && PORT="$wizard_uninst_port"
 PORT="${PORT:-8096}"
+
 if [ -n "$API_KEY" ]; then
     if curl -sf -X POST "http://127.0.0.1:${PORT}/emby/System/Restart" \
         -H "X-Emby-Token: ${API_KEY}" >/dev/null 2>&1; then

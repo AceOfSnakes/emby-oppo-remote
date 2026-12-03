@@ -1,3 +1,25 @@
 #!/bin/sh
+# Uninstall only (an upgrade keeps the plugins: the new package's postinst copies its DLLs over them).
+# The DLLs are taken out of Emby here, while the package's own files are still in SYNOPKG_PKGDEST:
+# by postuninst DSM has already removed them.
+[ "$SYNOPKG_PKG_STATUS" = "UPGRADE" ] && exit 0
+
+EMBY_PLUGINS="/var/packages/EmbyServer/var/plugins"
+REMOVED=""
+
+if [ -n "$SYNOPKG_PKGDEST" ] && [ -d "$EMBY_PLUGINS" ]; then
+    for dll in "${SYNOPKG_PKGDEST}"/*.dll; do
+        if [ -f "$dll" ]; then
+            name=$(basename "$dll")
+            if [ -f "${EMBY_PLUGINS}/${name}" ]; then
+                rm -f "${EMBY_PLUGINS}/${name}"
+                REMOVED="${REMOVED:+${REMOVED}, }${name}"
+            fi
+        fi
+    done
+fi
+
+# for postuninst's message
+printf "%s\n" "$REMOVED" > /tmp/EmbyOppoIntegration.removed 2>/dev/null
 
 exit 0
