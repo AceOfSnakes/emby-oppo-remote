@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270">
+  <defs>
+    <!-- Widescreen Dark Slate Card Background -->
+    <!--linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient-->
+
+    <!-- Blu-ray Disc Gradient -->
+    <linearGradient id="discGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0095ff"/>
+      <stop offset="55%" stop-color="#0055cc"/>
+      <stop offset="100%" stop-color="#002b80"/>
+    </linearGradient>
+
+    <!-- Disc Sheen -->
+    <linearGradient id="sheen" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#80e5ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- 16:9 Widescreen Background -->
+  <rect x="0" y="0" width="480" height="270" fill="url(#bgGrad)"/>
+
+  <!-- Centered Blu-ray Disc (Fits comfortably inside 270px height) -->
+  <circle cx="222" cy="135" r="102" fill="url(#discGrad)" stroke="#80d4ff" stroke-width="2.5" filter="url(#shadow)"/>
+  <circle cx="222" cy="135" r="102" fill="url(#sheen)"/>
+
+  <!-- Inner Disc Hub -->
+  <circle cx="222" cy="135" r="28" fill="#ccebff" fill-opacity="0.3" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="222" cy="135" r="12" fill="#ffffff"/>
+
+  <!-- White Slanted "b" & Crescent Swoosh Logo (Centered above hub) -->
+  <g transform="translate(172, 46) scale(0.47)">
+    <!-- Slanted "b" with Transparent Inner Cutout -->
+    <path fill="#ffffff" fill-rule="evenodd"
+          d="M 28 16 L 56 16 L 43 44 C 54 41, 69 40, 84 40 C 118 40, 140 48, 140 60 C 140 73, 114 82, 74 82 C 34 82, 10 73, 10 60 C 10 56, 12 52, 15 47 Z
+             M 44 60 C 44 65, 57 68, 74 68 C 92 68, 105 65, 105 60 C 105 55, 92 52, 74 52 C 57 52, 44 55, 44 60 Z"/>
+    <!-- Right Crescent Swoosh -->
+    <path fill="#ffffff"
+          d="M 104 6 C 166 6, 206 28, 206 58 C 206 90, 154 114, 52 114 C 48 114, 48 111, 52 111 C 134 108, 176 86, 176 58 C 176 31, 144 12, 104 9 C 100 9, 100 6, 104 6 Z"/>
+  </g>
+
+  <!-- ISO File Badge (Bottom Right of Disc, Fully Inside Frame) -->
+  <g transform="translate(248, 180)" filter="url(#shadow)">
+    <rect x="0" y="0" width="118" height="58" rx="12" fill="#0f172a" stroke="#52b54b" stroke-width="3"/>
+    <text x="59" y="41" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="34" fill="#ffffff" text-anchor="middle" letter-spacing="3">ISO</text>
+  </g>
+</svg>

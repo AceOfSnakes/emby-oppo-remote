@@ -9,3 +9,6 @@ __pycache__/
 dist/
 *.sqlite3
 *.sqlite3-*
+*.dll
+*.spk
+package.tgz
