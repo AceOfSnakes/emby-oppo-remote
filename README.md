@@ -175,16 +175,18 @@ To check which program holds port 23 on the player: `netstat -tlnp | grep ':23 '
 
 The remote is the same page in a browser and in both Android apps, served by the plugin (updating the plugin updates it everywhere):
 
-- **Home:** the film to resume in large, then each library's latest additions, your favourites and your collections. **Library**, **Search** and **Remote** tabs on a phone; a side bar in landscape on a tablet or a computer.
+- **Home:** the film to resume in large, then each library's latest additions, your favourites and your collections. Five tabs on a phone (**Home**, **Library**, **Search**, **Remote**, **Room**) in a floating bar; on a tablet or a computer in landscape, a side panel on the left and the remote docked on the right.
 - **Film page:** versions, audio and subtitle tracks, **Play on OPPO**, **From the start**, **No menus**, and the trailers (small label at the top right of the artwork).
-- **Playback screen:** the current chapter's picture with the progress bar (drag the handle to seek), the chapters, the D-pad and the disc keys, the amplifier's volume. Two lines say what goes out: **OPPO**, as the player reports it (resolution and frame rate, HDR or Dolby Vision, sound track; for discs the resolution needs a jailbroken player with SSH set up, see below), and **Amplifier** (what the amplifier decodes, OPPO Home app).
-- **Room screen:** the OPPO's input (its own player, HDMI in, ARC, optical, coaxial, USB DAC, HDMI bypass), and Showtime / All off in the OPPO Home app.
+- **Playback screen:** the current chapter's picture with the progress bar (drag the handle to seek), the chapters, the D-pad and the disc keys, the amplifier's volume. Two lines say what goes out: **OPPO**, as the player reports it (resolution and frame rate, HDR or Dolby Vision, sound track, as labels; for discs the resolution needs a jailbroken player with SSH set up, see below), and **Amplifier** (what the amplifier decodes, OPPO Home app).
+- **Room screen:** the OPPO's input (its own player, HDMI in, ARC, optical, coaxial, USB DAC, HDMI bypass), what comes out now, and Showtime / All off in the OPPO Home app. At the bottom, **Account and display**: language, light mode, sign out, and the appearance settings below.
+- **Format labels** are the same everywhere (posters, film page, playback screen, Room screen): Dolby Vision in violet, HDR10 / HDR10+ / HLG in amber, Atmos and DTS:X in teal; resolution, frame rate and codecs in quiet grey. They keep these colours in every appearance.
+- **Appearance** (Room screen, **Account and display**; applied at once, stored on the device): **Appearance** (Dark, Light, Auto = follows the device, High contrast), **Style** (Cinema: glass over the film; Studio: airy and very rounded; Console: flat and dense) and **Accent** (follows the film, or amber, steel, sage, coral).
 
 - **Browser**
   - Open `http://<emby-server>:8096/emby/Oppo/Remote` and sign in with your Emby account.
   - In Chrome, the page can be installed as an app (PWA).
   - On Linux, GNOME Web can install it as a web application (menu → Install Site as Web Application).
-  - On a slow device, tick **Light mode** at the bottom of the remote: fewer visual effects and smaller images.
+  - On a slow device, tick **Light mode** in **Account and display** (Room screen): fewer visual effects and smaller images.
 - **Android app** (Android 7+)
   - Download `OPPO.apk` (no home automation) or `OPPO-Home.apk` (Showtime, All off, amplifier volume) from [Releases](../../releases), or use the install buttons on the web remote.
   - Allow installs from unknown sources.
@@ -224,7 +226,7 @@ On the title page of a Blu-ray or UHD disc (ISO or folder), **Movie without menu
 - This project is inspired by [Xnoppo](https://github.com/siberian-git/Xnoppo) by siberian-git, the original bridge that turned Emby into a library front end for the OPPO 203/205. Thanks also to jandrop for its [Docker image](https://hub.docker.com/r/jandrop/xnoppo).
 - Many thanks to **doylet8456**, who wrote the scripts I used to launch movies from my Synology NAS with Kodi. They were the starting point of this setup.
 - DLNA playback was first made possible by [oppo-dv-mkv](https://github.com/fandangos/oppo-dv-mkv) by fandangos (Dolby Vision MKV and DLNA disc images on the OPPO); the player patch 1.6.0 now includes the disc-image part, and Dolby Vision MKV still needs oppo-dv-mkv. Its documentation and source code describe how the player reads a disc image or a Blu-ray folder over HTTP and WebDAV.
-- The remote's fonts are [Inter](https://rsms.me/inter/), Inter Tight and [IBM Plex Mono](https://github.com/IBM/plex), under the SIL Open Font License (texts in `src/Emby.Oppo/Remote/fonts`).
+- The remote's font is [Onest](https://github.com/googlefonts/onest) (variable, Latin), under the SIL Open Font License (text in `src/Emby.Oppo/Remote/fonts`).
 - French trailers: this product uses the TMDB API but is not endorsed or certified by TMDB.
 - OPPO is a trademark of its owner. This is an unofficial project, not affiliated with or endorsed by OPPO.
 

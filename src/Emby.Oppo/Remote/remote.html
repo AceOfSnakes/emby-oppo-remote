@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e0f12">
+<meta name="theme-color" content="#0b0c0f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -13,6 +13,32 @@
 <link rel="icon" href="Remote/icon192.png" id="favicon">
 <link rel="apple-touch-icon" href="Remote/icon192.png" id="touchicon">
 <script>try { if (localStorage.getItem('oppoRemote.lite') === '1') document.documentElement.className += ' lite'; } catch (e) { /* storage unavailable */ }</script>
+<script>
+// Appearance, style and accent: stored on this device, set on <html> before the first paint (no flash).
+(function () {
+  var OK = { appearance: ['dark', 'light', 'auto', 'contrast'], style: ['cinema', 'atelier', 'console'], accent: ['film', 'amber', 'steel', 'sage', 'coral'] };
+  var S = { appearance: 'dark', style: 'cinema', accent: 'film' }, KEY = 'oppoRemote.theme';
+  try { var j = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in S) if (j && OK[k].indexOf(j[k]) >= 0) S[k] = j[k]; } catch (e) { /* storage unavailable: defaults */ }
+  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+  var BAR = { dark: '#0b0c0f', light: '#f1f2f5', hc: '#000000' };
+  function resolve() { return S.appearance === 'auto' ? (mq && mq.matches ? 'light' : 'dark') : S.appearance === 'contrast' ? 'hc' : S.appearance; }
+  function apply() {
+    var h = document.documentElement, r = resolve();
+    h.setAttribute('data-theme', r); h.setAttribute('data-style', S.style); h.setAttribute('data-accent', S.accent);
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', BAR[r]);
+  }
+  window.OppoTheme = {
+    get: function () { return { appearance: S.appearance, style: S.style, accent: S.accent }; },
+    set: function (k, v) {
+      if (!OK[k] || OK[k].indexOf(v) < 0) return;
+      S[k] = v; apply();
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* this session only */ }
+    }
+  };
+  if (mq && mq.addEventListener) mq.addEventListener('change', apply); else if (mq && mq.addListener) mq.addListener(apply);
+  apply();
+})();
+</script>
 <style>
   :root {
     --bg: #0e0f12;
@@ -373,9 +399,6 @@
      Same family as OPPO Music: near-black ground, one gold accent, Inter for text, Inter Tight for titles,
      IBM Plex Mono for formats and times. Phone: a tab bar at the bottom. Landscape (1100 px and more): a side
      bar on the left, the library in the middle, the remote docked on the right. */
-  @font-face { font-family: "Inter"; src: url("Remote/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  @font-face { font-family: "Inter Tight"; src: url("Remote/fonts/inter-tight-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  @font-face { font-family: "Plex Mono"; src: url("Remote/fonts/plex-mono-500-latin.woff2") format("woff2"); font-weight: 500; font-display: swap; }
   :root {
     --bg: #0b0b0d;
     --surface: #17171b;
@@ -725,25 +748,6 @@
   .p-alert .pa-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .p-alert .pill { min-height: 38px; font-size: 13.5px; }
   .p-alert .pill[hidden] { display: none; }
-  .po-row { display: flex; gap: 10px; min-width: 0; }
-  .po-row b { flex: 0 0 44px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; font-size: 10px; line-height: 16px; }
-  .po-row span { min-width: 0; color: var(--text); }   /* wraps: the OPPO line can be long */
-  /* 0.25: what the OPPO decodes in coloured labels on one line (oppo-dv-mkv's vidinfo), its sound under it. 4K in the
-     app's gold, 1080p blue, DVD / 720p grey, Dolby Vision violet, HDR10 coral, SDR plain. Never wrapped: tightened
-     (then the bit depth left out) when a phone is too narrow. */
-  :root { --sig-uhd: #e2b15b; --sig-fhd: #7cc4ff; --sig-sd: #a1a1aa; --sig-dv: #c9a7ff; --sig-hdr: #ff9a6b; }
-  .po-row > .po-stack { flex: 1 1 auto; display: grid; gap: 3px; min-width: 0; }
-  .po-vid { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
-  .po-vid .sg { flex: none; display: inline-flex; align-items: center; height: 19px; padding: 0 5px; border-radius: 5px; border: 1px solid var(--line);
-    background: rgba(255, 255, 255, .04); color: var(--text-2); font-family: var(--mono); font-size: 10.5px; line-height: 1; white-space: nowrap; }
-  .po-vid.tight { gap: 3px; } .po-vid.tight .sg { padding: 0 4px; font-size: 10px; }
-  .po-vid.tighter .sg.bits { display: none; }
-  .po-vid .sg.uhd { color: var(--sig-uhd); border-color: color-mix(in srgb, var(--sig-uhd) 60%, transparent); background: color-mix(in srgb, var(--sig-uhd) 10%, transparent); }
-  .po-vid .sg.fhd { color: var(--sig-fhd); border-color: color-mix(in srgb, var(--sig-fhd) 60%, transparent); background: color-mix(in srgb, var(--sig-fhd) 10%, transparent); }
-  .po-vid .sg.sd { color: var(--sig-sd); border-color: color-mix(in srgb, var(--sig-sd) 50%, transparent); }
-  .po-vid .sg.dv { color: var(--sig-dv); border-color: color-mix(in srgb, var(--sig-dv) 60%, transparent); background: color-mix(in srgb, var(--sig-dv) 10%, transparent); }
-  .po-vid .sg.hdr { color: var(--sig-hdr); border-color: color-mix(in srgb, var(--sig-hdr) 60%, transparent); background: color-mix(in srgb, var(--sig-hdr) 9%, transparent); }
-  .po-vid .sg .h { color: var(--sig-hdr); } .po-vid .sg .s { color: var(--muted); } .po-vid .sg .a { color: var(--muted); padding: 0 3px; } .po-vid .sg .d { color: var(--sig-dv); }
   .pv-transport .t-btn { width: 48px; height: 48px; }
   .pv-transport .t-btn.main { width: 64px; height: 64px; }
   .track-tiles .ttile { min-height: 50px; }
@@ -908,6 +912,508 @@
   .ttile b { display: block; max-width: 100%; }
   .ttile.info { align-items: center; }
   html.lite .tabbar, html.lite .mini, html.lite .appbar, html.lite .sheet-box, html.lite .track-box.sheet { background: #111115; }
+
+  /* ================================================================ 0.29: restyle "C"
+     One layer over everything above: Onest, calm glass panels (never a card inside a card), hairline sections, no glows.
+     The accent follows the film (hue taken from its picture, lightness fixed by the appearance) and is used only for the
+     progress, the current chapter, the selection and the main action. The format labels (.fl, .vb) have their own fixed,
+     semantic colours in every appearance: Dolby Vision violet, HDR amber, Atmos / DTS:X teal; the rest is quiet grey.
+     Three independent choices, set on <html> by the head script (see OppoTheme): data-theme (dark | light | hc),
+     data-style (cinema | atelier | console) and data-accent (film | amber | steel | sage | coral). */
+  @font-face { font-family: "Onest"; src: url("Remote/fonts/onest.woff2") format("woff2"); font-weight: 300 800; font-style: normal; font-display: swap; }
+  :root {
+    --sans: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --display: var(--sans); --mono: var(--sans);
+    --ink: #0b0c0f; --text: #f4f2ee; --text-2: rgba(244, 242, 238, .88); --muted: rgba(244, 242, 238, .76); --faint: rgba(244, 242, 238, .6);
+    --tint: rgba(255, 255, 255, .075); --tint-2: rgba(255, 255, 255, .12);
+    --surface: var(--tint); --surface-2: var(--tint-2); --surface-3: rgba(255, 255, 255, .17);
+    --line: rgba(255, 255, 255, .13); --glass: rgba(18, 20, 26, .56); --disp: rgba(6, 7, 9, .62);
+    --ah: var(--fah, 214); --as: var(--fas, 50%);
+    --accent: hsl(var(--ah) var(--as) 74%); --accent-ink: #0c0d10; --acc-text: var(--accent);
+    --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+    --ok: #62d08f; --danger: #ff9b8f; --warn: #ff9b8f;
+    --dv: hsl(262 82% 81%); --dv-ink: #170f31; --hdr: hsl(33 96% 67%); --hdr-ink: #2a1500; --at: hsl(186 66% 67%); --at-ink: #04191d;
+    --panel: #161618; --bar-solid: #0f0f10; --hl: rgba(255, 255, 255, .06); --tick: rgba(255, 255, 255, .3);
+    --veil-top: rgba(11, 12, 15, .05); --bb: .8; --sh: 0 10px 30px rgba(0, 0, 0, .22);
+  }
+  html[data-accent=amber] { --ah: 36; --as: 88%; }
+  html[data-accent=steel] { --ah: 208; --as: 42%; }
+  html[data-accent=sage]  { --ah: 140; --as: 30%; }
+  html[data-accent=coral] { --ah: 10; --as: 80%; }
+
+  /* light: warm paper, white glass, ink; the accent becomes a deep colour with white text on it */
+  html[data-theme=light] {
+    color-scheme: light;
+    --ink: #f1f2f5; --text: #15171c; --text-2: rgba(21, 23, 28, .9); --muted: rgba(21, 23, 28, .74); --faint: rgba(21, 23, 28, .6);
+    --tint: rgba(255, 255, 255, .55); --tint-2: rgba(20, 22, 28, .075); --surface-3: rgba(20, 22, 28, .12);
+    --line: rgba(20, 22, 28, .15); --glass: rgba(255, 255, 255, .66); --disp: rgba(20, 22, 28, .065);
+    --accent: hsl(var(--ah) var(--as) 28%); --accent-ink: #fff; --acc-text: hsl(var(--ah) var(--as) 23%);
+    --ok: #1d7f45; --danger: #b3261e; --warn: #b3261e; --panel: #fff; --bar-solid: #fafbfc; --hl: rgba(255, 255, 255, .9); --tick: rgba(20, 22, 28, .3);
+    --sh: 0 8px 24px rgba(40, 34, 20, .1);
+  }
+  /* high contrast: pure black and white, solid rules, no picture behind, no blur, no transparency */
+  html[data-theme=hc] {
+    color-scheme: dark;
+    --ink: #000; --text: #fff; --text-2: #fff; --muted: #ececec; --faint: #d6d6d6;
+    --tint: #0e0e0e; --tint-2: #262626; --surface-3: #333; --line: rgba(255, 255, 255, .75); --glass: #000; --disp: #000;
+    --accent: hsl(var(--ah) var(--as) 80%); --accent-ink: #000; --acc-text: hsl(var(--ah) var(--as) 82%);
+    --ok: #5ef08f; --danger: #ff8f84; --warn: #ff8f84; --panel: #000; --bar-solid: #000; --hl: rgba(255, 255, 255, .2); --tick: rgba(255, 255, 255, .7);
+    --sh: none;
+  }
+  html { background: var(--ink); }
+  body { font-family: var(--sans); font-feature-settings: "tnum" 1; -webkit-font-smoothing: antialiased; letter-spacing: 0; }
+  :focus-visible { outline-color: var(--text); }
+  html[data-theme=hc] :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .backdrop .art.on { opacity: .95; filter: blur(46px) saturate(1.25) brightness(var(--bb)); }
+  .backdrop .veil { background: radial-gradient(130% 70% at 50% -10%, var(--veil-top), rgba(11, 12, 15, .6) 55%, rgba(11, 12, 15, .92)), linear-gradient(180deg, rgba(11, 12, 15, 0) 40%, var(--ink)); }
+  html[data-theme=light] .backdrop .art.on { opacity: .5; filter: blur(46px) saturate(1.1) brightness(1.35); }
+  html[data-theme=light] .backdrop .veil { background: linear-gradient(180deg, rgba(241, 242, 245, .3), rgba(241, 242, 245, .72) 60%, var(--ink)); }
+  html[data-theme=hc] .backdrop .art { display: none; }
+  html[data-theme=hc] .backdrop .veil { background: #000; }
+  .p-bg { display: none !important; }
+
+  /* ---- the format labels */
+  .fls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
+  .fl, .vb, .vb.res, .vb.aud, .vb.src, .vb.src.uhd, .vb.src.bluray, .vb.src.dvd, .vb.src.file, .vb.src.iso, .vb.src.folder {
+    display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border: 0; border-radius: 8px;
+    font-family: var(--sans); font-size: 12.5px; font-weight: 550; font-style: normal; letter-spacing: .005em; line-height: 1; white-space: nowrap;
+    background: rgba(255, 255, 255, .1); color: var(--text-2); }
+  html[data-theme=light] :is(.fl, .vb):not(.dv):not(.hdr):not(.at) { background: rgba(20, 22, 28, .09); }
+  html[data-theme=hc] :is(.fl, .vb):not(.dv):not(.hdr):not(.at) { background: #2b2b2b; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+  .fl.dv, .vb.dv { background: var(--dv); color: var(--dv-ink); font-weight: 650; }
+  .fl.hdr, .vb.hdr { background: var(--hdr); color: var(--hdr-ink); font-weight: 650; }
+  .fl.at, .vb.at { background: var(--at); color: var(--at-ink); font-weight: 650; }
+  html[data-theme] .fl.dv, html[data-theme] .vb.dv { background: var(--dv); color: var(--dv-ink); box-shadow: none; }
+  html[data-theme] .fl.hdr, html[data-theme] .vb.hdr { background: var(--hdr); color: var(--hdr-ink); box-shadow: none; }
+  html[data-theme] .fl.at, html[data-theme] .vb.at { background: var(--at); color: var(--at-ink); box-shadow: none; }
+  .fl.dv > span { color: inherit; padding: 0; }
+  .fl.at::before, .vb.at::before, .fl.hdr::before, .vb.hdr::before { content: ""; width: 13px; height: 13px; flex: none; background: currentColor; -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat; }
+  .fl.at, .vb.at { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M2 11.5a6 6 0 0 1 12 0M5 11.5a3 3 0 0 1 6 0M1.5 13.5h13'/%3E%3C/svg%3E"); }
+  .fl.hdr, .vb.hdr { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='2.6'/%3E%3Cpath d='M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.5 3.5l1.2 1.2M11.3 11.3l1.2 1.2M12.5 3.5l-1.2 1.2M4.7 11.3l-1.2 1.2'/%3E%3C/svg%3E"); }
+  .badges { gap: 6px; margin-top: 16px; }
+  .badges .vb { height: 28px; padding: 0 11px; font-size: 13.5px; border-radius: 9px; }
+  .badges .vb::before { width: 15px; height: 15px; }
+  .vb.src.bluray, .vb.src.uhd, .vb.src.dvd { background: rgba(255, 255, 255, .1); color: var(--text-2); }
+
+  /* ---- glass panels: one level, never a card inside a card */
+  .devcard, .resume-hero, .mini, .toast, .tabbar, .sheet-box, .track-box.sheet, .trailer-box {
+    background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
+  .devcard, .resume-hero { border-radius: 20px; }
+  .resume-hero { box-shadow: var(--sh); overflow: hidden; }
+  .appbar { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; }
+  .appbar-title { font-family: var(--sans); font-weight: 650; letter-spacing: -.005em; }
+  body.on-home .appbar { display: none; }
+  .icon-btn, .lib-btn, .pill, .toggle, .chip, .ttile, .ver-btn, .round-btn, .pv-key, .pv-vol, .t-btn, .btn.secondary, select, input[type=search] {
+    background: var(--tint-2); border-color: transparent; color: var(--text); }
+  .appbar .icon-btn { background: transparent; }
+  select, input[type=search] { color: var(--text); }
+  .icon-btn { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .btn:active, .pill:active, .chip:active, .t-btn:active, .pv-key:active, .icon-btn:active { transform: scale(.97); }
+  .greet { font-family: var(--sans); font-size: 31px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+  h2.section { font-family: var(--sans); font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+  h2.section a { color: var(--muted); font-size: 13.5px; font-weight: 550; }
+  .count, .card .year, .meta.mono, .src-state, .src-out dd, .p-out, .times, .chap .ct, .resume-hero .rh-fmt { font-family: var(--sans); }
+  .count { font-size: 13px; }
+
+  /* primary actions: the film's accent, ink text (contrast measured) */
+  .btn.primary, .devcard .dc-go, .resume-hero .rh-go, .mini .icon-btn, .t-btn.main, .login .submit { background: var(--accent); color: var(--accent-ink); box-shadow: none; border: 0; }
+  .t-btn.main:active { filter: brightness(.94); }
+  .devcard .dc-go { background: var(--tint-2); color: var(--text); border-radius: 999px; }
+  .btn { border-radius: 999px; }
+  .fill, .bar-mini span, .resume-hero .rh-bar span, .chap .cbar span { background: var(--accent); }
+  .chip.selected, .ver-btn[aria-pressed="true"], .toggle[aria-pressed="true"], .tr-list .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .chap.current .thumb { border-color: var(--accent); }
+  .chap.current .ct { color: var(--acc-text); font-weight: 650; }
+  .pill.on { color: var(--acc-text); }
+  h2.section a, .trailer-btn em, .tr-lang, .account a { color: var(--acc-text); }
+  .vb.res, .vb.src.uhd { color: var(--text-2); }
+
+  /* ---- home */
+  .devcard { padding: 12px 12px 12px 16px; box-shadow: none; }
+  .devcard .dc-ic { display: none; }
+  .devcard .dc-state { font-family: var(--sans); font-size: 13px; color: var(--muted); }
+  .devcard .dc-name { font-size: 15px; }
+  .resume-hero .rh-img { aspect-ratio: 16 / 8; }
+  .resume-hero .rh-img::after { background: linear-gradient(to bottom, rgba(8, 9, 12, .12) 25%, rgba(8, 9, 12, .78)); }
+  .resume-hero .rh-cap, .resume-hero .rh-sub { color: #fff; }
+  .resume-hero .rh-sub { color: rgba(255, 255, 255, .9); font-size: 13.5px; }
+  .resume-hero .rh-title { font-family: var(--sans); font-size: 22px; letter-spacing: -.02em; }
+  .resume-hero .rh-bar { background: rgba(255, 255, 255, .14); height: 3px; }
+  html[data-theme=light] .resume-hero .rh-bar { background: rgba(20, 22, 28, .12); }
+  .resume-hero .rh-foot { padding: 10px 12px 12px 16px; }
+  .resume-hero .rh-fmt { color: var(--muted); font-size: 13px; text-transform: none; min-width: 0; }
+  .resume-hero .rh-fmt .fls { gap: 5px; }
+  .resume-hero .rh-fmt .fl { height: 26px; }
+  .resume-hero .rh-go { border-radius: 999px; }
+  .view.home .lib-btn, .lib-btn { background: var(--tint-2); border: 0; border-radius: 999px; font-size: 14px; font-weight: 550; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .lib-btn svg, .lib-btn.alt svg { color: var(--text); }
+  .card .poster { border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); border: 0; }
+  html[data-theme=light] .card .poster { box-shadow: 0 6px 18px rgba(40, 34, 20, .18); }
+  .card .name { font-weight: 550; font-size: 13.5px; }
+  .card .year { font-size: 12.5px; color: var(--muted); margin-top: -3px; }
+  .bar-mini { height: 3px; background: rgba(0, 0, 0, .5); }
+  .badge { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+  .cb { left: 6px; right: 6px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .cb .fl { height: 20px; padding: 0 6px; font-size: 11px; border-radius: 6px; gap: 3px; }
+  .cb .fl.q { background: rgba(8, 9, 12, .72); color: #fff; box-shadow: none; }
+  .cb .fl.hdr::before { display: none; }
+  .hero { -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+  html[data-theme=light] .hero { opacity: .55; }
+  html[data-theme=hc] .hero { filter: brightness(.75); }
+
+  /* ---- the floating bottom bar (phone): five tabs, labels of 11 px at least */
+  .tabbar { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 5px 2px; border-radius: 22px; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+  html[data-theme=light] .tabbar { box-shadow: var(--sh); }
+  .tabbar a { position: relative; z-index: 1; border-radius: 16px; font-size: 11px; font-weight: 550; letter-spacing: -.02em; min-width: 0; white-space: nowrap; color: var(--muted); }
+  .tabbar a[aria-current="page"], .tabbar a[aria-current="page"] svg { color: var(--text); }
+  .tabbar a[aria-current="page"] { background: var(--tint-2); }
+  .tabbar .side-only, .tabbar .side-dev, .tabbar .side-hl { display: none; }
+  body.on-home .view { padding-top: calc(14px + env(safe-area-inset-top)); }
+  body.tabs .mini { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body.tabs .toast { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 150px); }
+  body.tabs .view { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  body.tabs.has-mini .view { padding-bottom: calc(184px + env(safe-area-inset-bottom)); }
+  .mini { left: 10px; right: 10px; max-width: 520px; border-radius: 20px; padding: 8px; box-shadow: var(--sh); }
+  .mini img, .mini .m-ph { width: 38px; height: 54px; border-radius: 9px; }
+  .m-title { font-weight: 600; } .m-state { color: var(--muted); }
+  .mini .icon-btn { width: 44px; height: 44px; }
+  .toast { border-radius: 14px; color: var(--text); font-size: 13.5px; padding: 11px 16px; }
+  .toolbar, .search-box { background: color-mix(in srgb, var(--ink) 55%, transparent); border-bottom: 1px solid var(--line); }
+  .toolbar select, .toolbar .toggle { background: var(--tint-2); }
+  .search-box input { background: var(--tint-2); border: 0; color: var(--text); font-size: 16px; }
+  .search-box input::placeholder { color: var(--muted); }
+  .sheet-box, .track-box.sheet { border-radius: 22px 22px 0 0; border-width: 1px 0 0; }
+
+  /* ---- desktop: a floating side panel with a gliding highlight, the remote docked on the right */
+  @media (min-width: 1100px) and (orientation: landscape) {
+    .tabbar { top: 16px; left: 16px; right: auto; bottom: 16px; width: 232px; display: flex; flex-direction: column; gap: 4px; padding: 22px 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--tint); box-shadow: none; overflow-y: auto; align-content: flex-start; }
+    .tabbar .side-brand { display: block; font-family: var(--sans); font-size: 19px; font-weight: 700; letter-spacing: -.02em; padding: 0 14px 18px; }
+    .tabbar a { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 46px; padding: 0 14px; font-size: 15px; letter-spacing: 0; border-radius: 14px; color: var(--muted); }
+    .tabbar a svg { width: 22px; height: 22px; }
+    .tabbar .side-only { display: flex; }
+    .tabbar .tab-remote { display: none; }
+    .tabbar a[aria-current="page"] { background: none; }
+    .tabbar.has-hl a[aria-current="page"] { background: none; }
+    .tabbar .side-hl { display: block; position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; z-index: 0; pointer-events: none; border-radius: 14px; background: rgba(255, 255, 255, .1);
+      transition: transform .24s cubic-bezier(.16, 1, .3, 1), width .24s cubic-bezier(.16, 1, .3, 1), height .24s cubic-bezier(.16, 1, .3, 1), opacity .15s; }
+    html[data-theme=light] .tabbar .side-hl { background: rgba(20, 22, 28, .08); }
+      #views { margin-left: 264px; margin-right: 440px; }
+    .appbar { margin-left: 264px; margin-right: 440px; }
+    #player, #player[hidden] { top: 16px; right: 16px; bottom: 16px; width: 408px; padding: 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--tint); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
+    .view { padding-bottom: 40px; }
+    body.tabs .view { padding-bottom: 40px; }
+    .hrow { grid-auto-columns: 148px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+    .resume-hero .rh-img { aspect-ratio: 21 / 8; } .resume-hero .rh-title { font-size: 30px; }
+    .hero { max-height: 340px; }
+    body.tabs .toast { left: calc(50% - 88px); bottom: 40px; }
+    .greet { font-size: 36px; }
+    .tabbar a[aria-current="page"] { color: var(--text); }
+  }
+  html.lite .tabbar, html.lite .mini, html.lite .sheet-box, html.lite .track-box.sheet { background: var(--bar-solid); }
+  html.lite .devcard, html.lite .resume-hero, html.lite .toast { background: var(--panel); }
+  html.lite .appbar { background: transparent; }
+
+  /* ---- the remote: the picture is the card; the readout is one dark display; keys and tiles are quiet tint */
+  #player .now.pv-card { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 20px; overflow: hidden; }
+  .pv-art { border-radius: 20px; min-height: 168px; color: #fff; --text: #fff; --text-2: rgba(255, 255, 255, .92); --muted: rgba(255, 255, 255, .82); }
+  .pv-art::before { background: linear-gradient(rgba(8, 9, 12, .62), rgba(8, 9, 12, .3) 40%, rgba(8, 9, 12, .86)); }
+  .pv-art .pv-head { text-shadow: none; }
+  .pv-head .p-title, .pv-art .pv-head .p-title { font-family: var(--sans); font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+  .pv-art .pv-head .sub { color: rgba(255, 255, 255, .9); font-size: 13px; }
+  .pv-art > .ch-cap { text-shadow: none; }
+  .pv-art > .ch-cap span, .pv-art > .ch-cap b { font-family: var(--sans); font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, .9); }
+  .pv-art > .ch-cap b { font-weight: 600; }
+  .pv-card .progress { column-gap: 12px; font-size: 13px; }
+  .pv-card #pos { font-size: 21px; font-weight: 300; letter-spacing: -.01em; color: #fff; }
+  .pv-card #dur, .pv-art .progress #dur { color: rgba(255, 255, 255, .8); font-size: 13px; }
+  .pv-card .track { height: 4px; background: rgba(255, 255, 255, .2); }
+  .pv-card .knob { width: 12px; height: 12px; margin: -6px 0 0 -6px; background: var(--accent); box-shadow: none; }
+  #player .dot.on { background: var(--ok); }
+  .pv-art .dot { background: rgba(255, 255, 255, .5); } .pv-art .dot.on { background: var(--ok); } .pv-art .dot.off { background: var(--danger); }
+
+  .display { display: grid; gap: 9px; padding: 12px 14px; border-radius: 16px; background: var(--disp); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 2px 10px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-size: 13.5px; }
+  .display[hidden] { display: none; }
+  .dp { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .dp > b { flex: 0 0 44px; font-weight: 550; font-size: 12.5px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .dp > .fls, .dp > .dtx { min-width: 0; }
+  .dtx { color: var(--text); font-weight: 500; }
+  .dnum { color: var(--acc-text); font-weight: 650; font-variant-numeric: tabular-nums; }
+  html[data-theme=light] .display { box-shadow: inset 0 0 0 1px var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .p-alert { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+
+  .pv-transport { padding: 2px 2px; }
+  .pv-transport .t-btn, .transport .t-btn { width: 48px; height: 48px; background: var(--tint-2); border: 0; font-family: var(--sans); font-size: 13.5px; font-weight: 600; }
+  .pv-transport .t-btn.main, .transport .t-btn.main { width: 64px; height: 64px; background: var(--accent); color: var(--accent-ink); }
+  .pv-transport .t-btn.main svg { width: 28px; height: 28px; }
+  .pv-transport .t-btn.jump { font-family: var(--sans); font-weight: 600; }
+  .ttile, .d-tiles .ttile { background: var(--tint-2); border: 0; border-radius: 16px; min-height: 56px; padding: 9px 14px 10px; }
+  .ttile small { font-size: 12px; color: var(--muted); }
+  .ttile b { font-weight: 600; font-size: 14px; }
+  .ttile.info { align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; font-weight: 600; padding: 6px; background: var(--tint-2); color: var(--text); }
+  .ttile.info svg { color: var(--text); }
+  .track-tiles .ttile { min-height: 56px; }
+  #player #chap-box, #player .card-box#chap-box { background: none; border: 0; padding: 0; }
+  #player .chap-row { margin: 0 -16px; padding: 4px 16px; scroll-padding: 0 16px; grid-auto-columns: 112px; }
+  .chap .thumb { border-radius: 12px; }
+  .chap .ct { font-size: 12px; color: var(--muted); }
+  .pv-key { background: var(--tint-2); border: 0; border-radius: 14px; min-height: 40px; font-size: 13.5px; font-weight: 550; }
+  .pv-key.stop, .pill.stop { color: var(--warn); }
+  .pv-key svg { width: 16px; height: 16px; }
+  .pv-col { gap: 7px; }
+  .pad, .pv-control .pad { background: var(--tint); border: 0; box-shadow: inset 0 0 0 1px var(--line); }
+  .pad .ok, .pv-control .pad .ok { background: var(--tint-2); color: var(--text); font-weight: 650; font-size: 16px; }
+  .pad .ok:active { background: var(--accent); color: var(--accent-ink); }
+  .pad .arrow:active { background: var(--tint-2); }
+  .pv-control .pad { width: 158px; height: 158px; }
+  .pv-control .pad .ok { inset: 47px; }
+  .pv-control .pad .arrow { width: 50px; height: 50px; }
+  .pv-control .pad .up, .pv-control .pad .down { left: 54px; } .pv-control .pad .left, .pv-control .pad .right { top: 54px; }
+  .pv-control .pad .arrow svg { width: 24px; height: 24px; }
+
+  .amp-col { background: none; border: 0; padding: 4px 0; gap: 6px; }
+  .amp-col .amp-tag { font-family: var(--sans); font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--muted); }
+  .pv-vol { width: 50px; height: 42px; border: 0; border-radius: 14px; background: var(--tint-2); font-size: 22px; font-weight: 500; line-height: 1; }
+  .amp-col .amp-level { min-height: 0; flex-direction: row; }
+  .amp-level b { font-family: var(--sans); font-weight: 400; display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 66px; font-size: 19px; letter-spacing: -.01em; color: var(--acc-text); font-variant-numeric: tabular-nums; }
+  .amp-col .amp-level b, .amp-box .amp-level b { color: var(--acc-text); font-size: 19px; }
+  .amp-level b small { font-size: 11.5px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .amp-level.muted b { color: var(--warn); }
+  .pv-mute { width: 50px; height: 42px; border-radius: 14px; background: var(--tint-2); color: var(--muted); }
+  .pv-mute svg { width: 20px; height: 20px; }
+  .pv-mute.on, #vol-mute.on { color: var(--warn); }
+  .pv-extra .pill, .row.pv-extra .pill { background: var(--tint-2); border: 0; border-radius: 14px; min-height: 42px; }
+  #player .room-box, #player details.card-box { background: none; border: 0; border-radius: 0; padding: 0; }
+  #player .room-box { border-top: 1px solid var(--line); padding-top: 14px; }
+  #player .room-box .dev-head .dh-ic, #player .room-box .dh-kind { display: none; }
+  #player .room-box .dh-name { font-size: 15px; font-weight: 650; }
+  #room-box.link-only { display: none; }
+  #player .room-box .room-link { display: none; }
+  #player .room-box .pill { background: var(--tint-2); border: 0; border-radius: 999px; }
+  #player details.card-box { border-top: 1px solid var(--line); padding-top: 12px; }
+  details.card-box summary, .card-box h2 { font-size: 13.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .color { border-radius: 12px; }
+  .pill.small { background: var(--tint-2); }
+  .chip { border: 0; border-radius: 999px; background: var(--tint-2); font-weight: 550; }
+  .track-box.sheet { background: var(--glass); }
+  .row-btns .pill, .pv-extra .pill { border-radius: 14px; }
+  @media (min-width: 1100px) and (orientation: landscape) {
+    #player .now.pv-card { background: none; }
+    #player .chap-row { margin: 0 -14px; padding: 4px 14px; scroll-padding: 0 14px; }
+    #player .room-box { border-top: 1px solid var(--line); }
+    #player .room-box .room-link { display: none; }
+  }
+
+  /* ---- film page, library, search */
+  .dposter { border-radius: 16px; border: 0; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .08); }
+  html[data-theme=light] .dposter { box-shadow: 0 18px 40px -18px rgba(40, 34, 20, .5), 0 0 0 1px rgba(20, 22, 28, .1); }
+  .dtitle h1 { font-family: var(--sans); font-size: 26px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+  .meta { font-size: 13.5px; color: var(--muted); }
+  .act-row .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .round-btn { background: var(--tint-2); border: 0; width: 52px; height: 52px; }
+  .round-wrap { font-size: 11.5px; color: var(--muted); width: 64px; }
+  .ver-btn { background: var(--tint-2); border: 0; border-radius: 16px; }
+  .ver-btn small { font-family: var(--sans); color: var(--muted); }
+  .ver-btn[aria-pressed="true"] small { color: var(--accent-ink); }
+  .row-btns .pill, .row-btns .pill.fav { background: var(--tint-2); border: 0; border-radius: 999px; }
+  .pill.fav.on { color: var(--acc-text); }
+  .overview { font-size: 15.5px; line-height: 1.6; color: var(--text-2); max-width: 62ch; }
+  .crew b { color: var(--text); }
+  .person .pph, .person img { background: var(--tint-2); }
+  .person .pr { color: var(--muted); font-size: 11.5px; }
+  .person .pn { font-weight: 550; font-size: 12.5px; }
+  .lib-tile .lt-art { border: 0; border-radius: 16px; background-color: var(--tint-2); }
+  .toolbar .toggle, .toolbar select { border: 0; }
+  .toolbar .toggle[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .field select { width: 100%; }
+  .trailer-btn { background: rgba(8, 9, 12, .55); color: #fff; }
+  @media (min-width: 1100px) and (orientation: landscape) { .dposter { width: 150px; } .dtitle h1 { font-size: 34px; } .dhead { margin-top: -130px; } }
+
+  /* ---- Room: hairline sections, no boxes */
+  .src-view { gap: 0; }
+  .src-view .room-box { background: none; border: 0; border-radius: 0; padding: 22px 0 0; margin-top: 24px; border-top: 1px solid var(--line); gap: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .src-view .greet + .room-box, .src-view .greet + .room-box[hidden] + .room-box { border-top: 0; padding-top: 0; margin-top: 18px; }
+  .src-view .dev-head { display: block; padding: 0; border: 0; margin-bottom: 4px; }
+  .src-view .dev-head .dh-ic, .src-view .dev-head .dh-kind { display: none; }
+  .src-view .dev-head .dh-name { display: block; font-size: 18px; font-weight: 650; letter-spacing: -.012em; white-space: normal; }
+  .src-view .gs, .src-view .src-state { display: block; color: var(--muted); font-size: 14px; margin: 0 0 12px; font-family: var(--sans); }
+  .src-view .src-state:empty { display: none; }
+  .src-view .row { margin-top: 0; }
+  .src-view .row .pill, .src-view .room-box .pill { background: var(--tint-2); border: 0; border-radius: 999px; min-height: 44px; font-weight: 600; }
+  .src-grid { gap: 14px 8px; }
+  .src-tile { gap: 7px; font-size: 12.5px; color: var(--muted); }
+  .src-tile .src-ic { width: 52px; height: 52px; border: 0; border-radius: 16px; background: var(--tint-2); color: var(--text); }
+  .src-tile[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+  .src-tile[aria-pressed="true"] .src-ic { background: var(--accent); color: var(--accent-ink); border: 0; }
+  .src-note { font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 58ch; margin-top: 14px; }
+  .src-out { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 18px; font-size: 14.5px; margin-top: 10px; }
+  .src-out dt { color: var(--muted); }
+  .src-out dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 14.5px; font-family: var(--sans); min-width: 0; }
+  .src-confirm { background: none; }
+  body[data-route=source] #views > .view:not(#account-box) { padding-bottom: 0; }
+
+  /* ---- Account and display (Room page): the three appearance choices, language, light mode, account */
+  #account-box { display: none; }
+  body[data-route=source] #account-box { display: block; padding-top: 0; }
+  #account-box .grp { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 22px; }
+  .gh { font-family: var(--sans); font-size: 18px; font-weight: 650; letter-spacing: -.012em; margin: 0 0 4px; }
+  .fld { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 8px 0; }
+  .fld label { font-size: 14.5px; font-weight: 550; display: flex; flex-direction: column; gap: 1px; min-width: 0; color: var(--text); }
+  .fld label small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+  .fld.col { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; padding: 10px 0 4px; }
+  .seg { display: flex; padding: 3px; border-radius: 999px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--line); width: 100%; }
+  .seg button { flex: 1; min-width: 0; min-height: 36px; padding: 0 6px; border-radius: 999px; font-size: 13.5px; font-weight: 550; color: var(--muted); white-space: nowrap; }
+  .seg button[aria-checked=true] { background: var(--tint-2); color: var(--text); }
+  .accs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .accs button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 4px; border-radius: 14px; font-size: 12px; font-weight: 550; color: var(--muted); line-height: 1.15; text-align: center; min-height: 44px; }
+  .accs button[aria-checked=true] { color: var(--text); background: var(--tint-2); }
+  .sw-dot { width: 28px; height: 28px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px var(--line); }
+  .sw-film { background: conic-gradient(hsl(14 62% 74%), hsl(212 50% 74%), hsl(150 40% 72%), hsl(52 62% 74%), hsl(14 62% 74%)); }
+  .sw-amber { background: hsl(36 88% 66%); } .sw-steel { background: hsl(208 42% 72%); } .sw-sage { background: hsl(140 30% 66%); } .sw-coral { background: hsl(10 80% 72%); }
+  #account-box .account { display: block; padding: 0; color: var(--text); font-size: inherit; }
+  .account select { min-height: 38px; padding: 0 30px 0 14px; font-size: 14px; border-radius: 999px; color: var(--text); background-color: var(--tint-2); }
+  .account .fld > span { color: var(--text); font-size: 14.5px; font-weight: 550; min-width: 0; }
+  .account button, .account .acct-btn { color: var(--text); text-decoration: none; background: var(--tint-2); border-radius: 999px; min-height: 40px; padding: 0 16px; font-size: 13.5px; font-weight: 600; }
+  .account .links { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+  .account .links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--tint-2); color: var(--text); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+  .account .links a[hidden] { display: none; }
+  .account input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; width: 50px; height: 30px; min-height: 0; margin: 0; flex: none; border-radius: 999px; background: var(--tint-2); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: background .2s; }
+  .account input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--text); transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+  .account input[type=checkbox]:checked { background: var(--accent); box-shadow: none; }
+  .account input[type=checkbox]:checked::after { transform: translateX(20px); background: var(--accent-ink); }
+  html[data-theme=hc] .account input[type=checkbox]::after { background: #fff; }
+  html[data-theme=hc] .account input[type=checkbox]:checked::after { background: #000; }
+  .account .fld { cursor: default; }
+  .account .fld label { align-items: flex-start; display: flex; }
+  .acct-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  html.lite .account input[type=checkbox]::after { transition: none; }
+
+  /* ================================================================ appearances */
+  html[data-theme=light] .devcard, html[data-theme=light] .resume-hero, html[data-theme=light] .mini, html[data-theme=light] .tabbar { box-shadow: var(--sh); }
+  html[data-theme=light] .tabbar .side-hl { background: rgba(20, 22, 28, .08); }
+  html[data-theme=light] .pv-art { --text: #fff; }
+  html[data-theme=light] .pad .ok { background: var(--tint-2); }
+  html[data-theme=light] .appbar .icon-btn { color: var(--text); }
+  html[data-theme=light] .trailer-btn { color: #fff; }
+
+  /* high contrast: opaque, outlined, solid rules */
+  html[data-theme=hc] :is(.devcard, .resume-hero, .mini, .toast, .tabbar, .display, .sheet-box, .track-box.sheet, .trailer-box) { background: #000; border: 2px solid rgba(255, 255, 255, .85); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  html[data-theme=hc] :is(.chip, .pill, .btn.secondary, .ttile, .pv-key, .pv-vol, .pv-mute, .t-btn, .round-btn, .lib-btn, .toggle, .ver-btn, .src-tile .src-ic, .icon-btn, select, input[type=search], .seg, .pad, .devcard .dc-go) { background: #1c1c1c; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .6); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html[data-theme=hc] .appbar .icon-btn { background: none; box-shadow: none; }
+  html[data-theme=hc] :is(.chip.selected, .toggle[aria-pressed="true"], .ver-btn[aria-pressed="true"], .src-tile[aria-pressed="true"] .src-ic, .seg button[aria-checked=true], .accs button[aria-checked=true]) { background: var(--accent); color: #000; box-shadow: none; }
+  html[data-theme=hc] .accs button[aria-checked=true] { box-shadow: inset 0 0 0 2px #fff; }
+  html[data-theme=hc] :is(.t-btn.main, .btn.primary, .resume-hero .rh-go, .mini .icon-btn) { background: var(--accent); color: #000; box-shadow: none; }
+  html[data-theme=hc] .tabbar a[aria-current="page"] { background: #fff; color: #000; }
+  html[data-theme=hc] .tabbar a[aria-current="page"] svg { color: #000; }
+  html[data-theme=hc] .tabbar .side-hl { background: #fff; opacity: 1; }
+  html[data-theme=hc] .tabbar.has-hl a[aria-current="page"] { color: #000; }
+  html[data-theme=hc] .pv-art::before { background: linear-gradient(rgba(0, 0, 0, .8), rgba(0, 0, 0, .7) 45%, rgba(0, 0, 0, .92)); }
+  html[data-theme=hc] .pv-art { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .85); }
+  html[data-theme=hc] .resume-hero .rh-img::after { background: linear-gradient(to bottom, rgba(0, 0, 0, .45) 20%, rgba(0, 0, 0, .9)); }
+  html[data-theme=hc] .src-view .room-box, html[data-theme=hc] #account-box .grp, html[data-theme=hc] #player .room-box, html[data-theme=hc] #player details.card-box { border-top: 2px solid rgba(255, 255, 255, .75); }
+  html[data-theme=hc] .src-view .greet + .room-box, html[data-theme=hc] .src-view .greet + .room-box[hidden] + .room-box { border-top: 0; }
+  html[data-theme=hc] .pad .ok { background: #333; }
+  html[data-theme=hc] .cb .fl.q { background: #000; box-shadow: inset 0 0 0 1px #fff; }
+  @media (min-width: 1100px) and (orientation: landscape) { html[data-theme=hc] #player, html[data-theme=hc] #player[hidden] { background: #000; border: 2px solid rgba(255, 255, 255, .85); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+  html[data-theme=hc] .toolbar, html[data-theme=hc] .search-box { background: #000; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html[data-theme=hc] .search-box input { background: #1c1c1c; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .6); }
+  html[data-theme=hc] .src-tile { color: #fff; }
+
+  /* ================================================================ style "Atelier": airy, very rounded, no outlines */
+  html[data-style=atelier] body { font-weight: 420; }
+  html[data-style=atelier] .greet { font-size: 36px; font-weight: 600; letter-spacing: -.03em; }
+  html[data-style=atelier] h2.section { font-size: 21px; font-weight: 600; margin-bottom: 15px; margin-top: 30px; }
+  html[data-style=atelier] .hrow { gap: 16px; }
+  html[data-style=atelier] .card .name { font-weight: 500; font-size: 14px; }
+  html[data-style=atelier] :is(.devcard, .resume-hero, .mini, .toast, .tabbar) { border-color: transparent; box-shadow: none; }
+  html[data-style=atelier] :is(.devcard, .resume-hero) { border-radius: 30px; }
+  html[data-style=atelier] .mini { border-radius: 26px; }
+  html[data-style=atelier] .display { border-radius: 26px; }
+  html[data-style=atelier] .tabbar { border-radius: 32px; }
+  html[data-style=atelier] .tabbar a { border-radius: 24px; }
+  html[data-style=atelier] .card .poster, html[data-style=atelier] .chap .thumb { border-radius: 20px; }
+  html[data-style=atelier] .dposter { border-radius: 22px; }
+  html[data-style=atelier] :is(.chip, .btn, .lib-btn, .toggle) { min-height: 46px; padding-left: 20px; padding-right: 20px; }
+  html[data-style=atelier] :is(.ttile, .ver-btn) { border-radius: 22px; min-height: 62px; padding: 10px 18px; }
+  html[data-style=atelier] .pv-key { border-radius: 20px; min-height: 44px; }
+  html[data-style=atelier] .fl, html[data-style=atelier] .vb { border-radius: 999px; padding: 0 11px; }
+  html[data-style=atelier] .cb .fl { padding: 0 7px; }
+  html[data-style=atelier] .resume-hero .rh-img { aspect-ratio: 16 / 9.2; }
+  html[data-style=atelier] .resume-hero .rh-title { font-weight: 650; }
+  html[data-style=atelier] .pv-art, html[data-style=atelier] #player .now.pv-card { border-radius: 30px; }
+  html[data-style=atelier] .src-view .room-box, html[data-style=atelier] #account-box .grp { margin-top: 32px; padding-top: 26px; }
+  html[data-style=atelier] .gh, html[data-style=atelier] .src-view .dev-head .dh-name { font-size: 20px; font-weight: 600; }
+  html[data-theme=dark][data-style=atelier] .backdrop .art.on { filter: blur(56px) saturate(1.35) brightness(var(--bb)); }
+  @media (min-width: 1100px) and (orientation: landscape) { html[data-style=atelier] .tabbar { border-radius: 30px; } html[data-style=atelier] .tabbar a { border-radius: 20px; } html[data-style=atelier] #player { border-radius: 30px; } }
+
+  /* ================================================================ style "Console": matte solid surfaces, no blur, fine rules, short radii, tight */
+  html[data-style=console] .backdrop .art.on { opacity: .3; filter: blur(60px) saturate(.5); }
+  html[data-theme=light][data-style=console] .backdrop .art.on { opacity: .55; filter: blur(60px) saturate(.7) brightness(1.35); }
+  html[data-style=console] :is(.devcard, .resume-hero, .mini, .toast, .tabbar) { background: var(--panel); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 var(--hl); }
+  html[data-theme=light][data-style=console] :is(.devcard, .mini, .toast, .tabbar) { box-shadow: inset 0 0 0 1px var(--line); }
+  html[data-style=console] .devcard { background: none; box-shadow: none; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 2px; }
+  html[data-style=console] .resume-hero { background: none; box-shadow: none; border-radius: 12px; }
+  html[data-style=console] .resume-hero .rh-img { border-radius: 12px; }
+  html[data-style=console] .resume-hero .rh-bar { margin-top: 8px; border-radius: 2px; }
+  html[data-style=console] .resume-hero .rh-foot { padding: 12px 0 0; }
+  html[data-style=console] :is(.mini, .toast) { border-radius: 12px; }
+  html[data-style=console] .display { border-radius: 10px; background: #08080a; box-shadow: inset 0 1px 6px #000; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0;
+    --text: #f2f0ea; --text-2: rgba(242, 240, 234, .9); --muted: rgba(242, 240, 234, .72); --acc-text: hsl(var(--ah) var(--as) 76%); }
+  html[data-style=console] .display .fl:not(.dv):not(.hdr):not(.at) { background: rgba(255, 255, 255, .1); color: rgba(242, 240, 234, .9); box-shadow: none; }
+  html[data-style=console] .greet { font-size: 29px; font-weight: 650; }
+  html[data-style=console] h2.section { font-size: 17px; margin: 18px 0 9px; }
+  html[data-style=console] .hrow { gap: 10px; }
+  html[data-style=console] .card .name { font-size: 13px; }
+  html[data-style=console] .card .poster, html[data-style=console] .chap .thumb { border-radius: 9px; }
+  html[data-style=console] .dposter { border-radius: 11px; }
+  html[data-style=console] :is(.chip, .lib-btn, .toggle) { border-radius: 10px; min-height: 36px; padding: 0 12px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html[data-style=console] :is(.btn, .btn.primary, .resume-hero .rh-go, .mini .icon-btn, .devcard .dc-go) { border-radius: 11px; }
+  html[data-style=console] .btn { min-height: 42px; }
+  html[data-style=console] .icon-btn { border-radius: 11px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html[data-style=console] :is(.ttile, .ver-btn) { border-radius: 11px; min-height: 50px; background: var(--panel); box-shadow: inset 0 1px 0 var(--hl); }
+  html[data-theme=light][data-style=console] :is(.ttile, .ver-btn) { box-shadow: inset 0 0 0 1px var(--line); }
+  html[data-style=console] .pv-key { border-radius: 10px; min-height: 36px; }
+  html[data-style=console] .fl, html[data-style=console] .vb { border-radius: 5px; height: 22px; padding: 0 8px; }
+  html[data-style=console] .cb .fl { height: 19px; padding: 0 5px; }
+  html[data-style=console] .badges .vb { height: 26px; }
+  html[data-style=console] .pv-transport { background: var(--panel); border-radius: 14px; padding: 5px; gap: 2px; box-shadow: inset 0 1px 0 var(--hl); }
+  html[data-theme=light][data-style=console] .pv-transport { box-shadow: inset 0 0 0 1px var(--line); }
+  html[data-style=console] .pv-transport .t-btn { background: none; border-radius: 12px; flex: 1; width: 100%; height: 50px; }
+  html[data-style=console] .pv-transport .t-btn.main { width: 74px; flex: none; height: 54px; background: var(--accent); color: var(--accent-ink); }
+  html[data-style=console] .pad { box-shadow: inset 0 0 0 1px var(--line), inset 0 12px 22px rgba(0, 0, 0, .35); }
+  html[data-style=console] .pv-card #pos { color: #fff; }
+  html[data-style=console] .gh, html[data-style=console] .src-view .dev-head .dh-name { font-size: 17px; }
+  html[data-style=console] .src-view .room-box, html[data-style=console] #account-box .grp { margin-top: 20px; padding-top: 18px; }
+  html[data-style=console] .src-tile .src-ic { border-radius: 11px; }
+  html[data-style=console] .amp-level b { font-weight: 500; }
+  html[data-style=console] .pv-art, html[data-style=console] #player .now.pv-card { border-radius: 12px; }
+  html[data-style=console] .tabbar { left: 0; right: 0; bottom: 0; border-radius: 0; padding: 0 4px max(2px, env(safe-area-inset-bottom)); background: var(--bar-solid); box-shadow: inset 0 1px 0 var(--line); }
+  html[data-style=console] .tabbar a { border-radius: 0; min-height: 58px; }
+  html[data-style=console] .tabbar a[aria-current="page"] { background: none; }
+  html[data-style=console] .tabbar a[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 26%; right: 26%; height: 2px; background: var(--accent); border-radius: 0 0 2px 2px; }
+  html[data-style=console] body.tabs .mini { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  html[data-style=console] body.tabs .view { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  @media (min-width: 1100px) and (orientation: landscape) {
+    html[data-style=console] .tabbar { top: 0; left: 0; bottom: 0; width: 120px; padding: 18px 8px; border-radius: 0; box-shadow: inset -1px 0 0 var(--line); }
+    html[data-style=console] .tabbar .side-brand { font-size: 13px; padding: 0 0 14px; text-align: center; color: var(--muted); font-weight: 600; }
+    html[data-style=console] .tabbar a { flex-direction: column; gap: 5px; min-height: 66px; padding: 0; font-size: 12px; justify-content: center; border-radius: 10px; }
+    html[data-style=console] .tabbar a[aria-current="page"]::before { display: none; }
+    html[data-style=console] .tabbar .side-hl { background: var(--tint-2); border-radius: 10px; }
+    html[data-style=console] #views, html[data-style=console] .appbar { margin-left: 152px; }
+    html[data-style=console] #player, html[data-style=console] #player[hidden] { top: 0; right: 0; bottom: 0; width: 424px; border-radius: 0; background: var(--bar-solid); border: 0; box-shadow: inset 1px 0 0 var(--line); padding: 18px 16px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    html[data-style=console] body.tabs .toast { left: calc(50% - 48px); }
+  }
+  /* the high-contrast look always comes last: opaque and outlined, whatever the style */
+  html[data-theme=hc][data-style=console] :is(.mini, .toast, .display) { border: 2px solid rgba(255, 255, 255, .85); }
+  html[data-theme=hc][data-style=console] .devcard { border-left: 0; border-right: 0; border-top: 2px solid rgba(255, 255, 255, .85); border-bottom: 2px solid rgba(255, 255, 255, .85); }
+  html[data-theme=hc][data-style=console] .resume-hero { border: 0; }
+  html[data-theme=hc][data-style=console] .tabbar { border: 0; border-top: 2px solid rgba(255, 255, 255, .85); }
+  html[data-theme=hc][data-style=console] .tabbar a[aria-current="page"] { background: none; color: #fff; }
+  html[data-theme=hc][data-style=console] .tabbar a[aria-current="page"] svg { color: #fff; }
+  html[data-theme=hc][data-style=console] .tabbar a[aria-current="page"]::before { background: #fff; height: 3px; }
+  html[data-theme=hc][data-style=console] :is(.ttile, .ver-btn) { background: #1c1c1c; }
+  html[data-theme=hc][data-style=console] .display { --acc-text: hsl(var(--ah) var(--as) 82%); }
+  .view.remote > *, #player > * { flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -942,6 +1448,7 @@
   <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></symbol>
   <symbol id="i-dice" viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04z"/></symbol>
   <symbol id="i-filter" viewBox="0 0 24 24"><path d="M10 18h4v-2h-4zM3 6v2h18V6zm3 7h12v-2H6z"/></symbol>
+  <symbol id="i-room" viewBox="0 0 24 24"><path d="M20 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h6v2H8v2h8v-2h-2v-2h6a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 12H4V5h16z"/></symbol>
   <symbol id="i-seance" viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><path d="M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3zM8 17H6v-2h2zm0-4H6v-2h2zm0-4H6V7h2zm10 8h-2v-2h2zm0-4h-2v-2h2zm0-4h-2V7h2z"/></symbol>
@@ -960,7 +1467,42 @@
   <button class="icon-btn" id="nav-player" aria-label="Remote" data-i18n-aria="remote"><svg><use href="#i-remote"/></svg></button>
 </header>
 
-<div id="views"></div>
+<div id="views">
+  <!-- Room page, last section: appearance, language, light mode, account. Always in the DOM (its buttons are wired once);
+       show() keeps it after the page being shown; CSS shows it on the Room page only. -->
+  <section class="view acct" id="account-box" aria-label="Account and display" data-i18n-aria="account_display">
+    <div class="grp" id="theme-panel">
+      <h2 class="gh" data-i18n="account_display">Account and display</h2>
+      <div class="fld col"><label id="l-app" data-i18n="appearance">Appearance</label>
+        <span class="seg" role="radiogroup" aria-labelledby="l-app" data-tk="appearance">
+          <button type="button" role="radio" data-v="dark" data-i18n="ap_dark">Dark</button>
+          <button type="button" role="radio" data-v="light" data-i18n="ap_light">Light</button>
+          <button type="button" role="radio" data-v="auto" data-i18n="ap_auto">Auto</button>
+          <button type="button" role="radio" data-v="contrast" data-i18n="ap_contrast" aria-label="High contrast" data-i18n-aria="ap_contrast_full">Contrast</button>
+        </span></div>
+      <div class="fld col"><label id="l-sty"><span data-i18n="style">Style</span><small data-i18n="style_hint">Cinema: glass over the film. Studio: airy, very rounded. Console: flat, dense, amplifier faceplate.</small></label>
+        <span class="seg" role="radiogroup" aria-labelledby="l-sty" data-tk="style">
+          <button type="button" role="radio" data-v="cinema" data-i18n="st_cinema">Cinema</button>
+          <button type="button" role="radio" data-v="atelier" data-i18n="st_atelier">Studio</button>
+          <button type="button" role="radio" data-v="console" data-i18n="st_console">Console</button>
+        </span></div>
+      <div class="fld col"><label id="l-acc" data-i18n="accent">Accent</label>
+        <span class="accs" role="radiogroup" aria-labelledby="l-acc" data-tk="accent">
+          <button type="button" role="radio" data-v="film"><i class="sw-dot sw-film"></i><span data-i18n="ac_film">Follows the film</span></button>
+          <button type="button" role="radio" data-v="amber"><i class="sw-dot sw-amber"></i><span data-i18n="ac_amber">Amber</span></button>
+          <button type="button" role="radio" data-v="steel"><i class="sw-dot sw-steel"></i><span data-i18n="ac_steel">Steel</span></button>
+          <button type="button" role="radio" data-v="sage"><i class="sw-dot sw-sage"></i><span data-i18n="ac_sage">Sage</span></button>
+          <button type="button" role="radio" data-v="coral"><i class="sw-dot sw-coral"></i><span data-i18n="ac_coral">Coral</span></button>
+        </span></div>
+      <div class="account">
+        <div class="fld"><label for="lang-select" data-i18n="language">Language</label><select id="lang-select" aria-label="Language" data-i18n-aria="language"><option value="" data-i18n="lang_auto">Auto</option><option value="en">English</option><option value="fr">Français</option></select></div>
+        <div class="fld"><label for="lite-mode" data-i18n-title="lite_hint" title="Fewer visual effects, for slow devices"><span data-i18n="lite_mode">Light mode</span><small data-i18n="lite_hint">Fewer visual effects, for slow devices</small></label><input type="checkbox" id="lite-mode"></div>
+        <div class="fld"><span id="who"></span><span class="acct-btns"><button id="logout" type="button" data-i18n="logout">Sign out</button> <button id="change-server" type="button" hidden data-i18n="change_server">Change server</button></span></div>
+        <div class="links"><a id="get-app" hidden download data-i18n="get_app">Install the Android app</a><a id="get-app-home" hidden download data-i18n="install_app_home">Install the app (home automation)</a></div>
+      </div>
+    </div>
+  </section>
+</div>
 
 <nav class="tabbar" id="tabbar" aria-label="Navigation" data-i18n-aria="navigation" hidden>
   <span class="side-brand">OPPO Remote</span>
@@ -968,9 +1510,10 @@
   <a href="#/libs" data-tab="libs" id="tab-lib"><svg><use href="#i-film"/></svg><span data-i18n="library_tab">Library</span></a>
   <span id="side-libs" class="side-only" style="flex-direction: column; gap: 4px"></span>
   <a href="#/search" data-tab="search"><svg><use href="#i-search"/></svg><span data-i18n="search">Search</span></a>
-  <a href="#/player" data-tab="player" class="side-only"><svg><use href="#i-play"/></svg><span data-i18n="now_playing">Now playing</span></a>
-  <a href="#/source" data-tab="source" class="side-only"><svg><use href="#i-seance"/></svg><span data-i18n="room_title">Room</span></a>
   <a href="#/player" data-tab="player" class="tab-remote"><svg><use href="#i-remote"/></svg><span data-i18n="remote">Remote</span></a>
+  <a href="#/player" data-tab="player" class="side-only"><svg><use href="#i-play"/></svg><span data-i18n="now_playing">Now playing</span></a>
+  <a href="#/source" data-tab="source"><svg><use href="#i-room"/></svg><span data-i18n="room_title">Room</span></a>
+  <span class="side-hl" aria-hidden="true"></span>
 </nav>
 
 <main class="view" id="player" hidden>
@@ -1007,7 +1550,7 @@
     </div>
   </div>
   <div class="p-badges" id="p-badges"></div>
-  <div class="p-out" id="p-out" hidden></div>
+  <div class="p-out display" id="p-out" hidden></div>
   <div class="p-alert" id="p-alert" role="alert" hidden>
     <div><b data-i18n="sound_lost_title">The sound goes to the TV</b><div class="pa-body" id="pa-body"></div></div>
     <div class="pa-actions">
@@ -1111,7 +1654,6 @@
     </div>
   </details>
 
-  <div class="account"><span id="who"></span><button id="logout" type="button" data-i18n="logout">Sign out</button><button id="change-server" type="button" hidden data-i18n="change_server">Change server</button><select id="lang-select" aria-label="Language" data-i18n-aria="language"><option value="" data-i18n="lang_auto">Auto</option><option value="en">English</option><option value="fr">Français</option></select><label data-i18n-title="lite_hint" title="Fewer visual effects, for slow devices"><input type="checkbox" id="lite-mode"><span data-i18n="lite_mode">Light mode</span></label><a id="get-app" hidden download data-i18n="get_app">Install the Android app</a><a id="get-app-home" hidden download data-i18n="install_app_home">Install the app (home automation)</a></div>
 </main>
 
 <div class="mini" id="mini" role="button" tabindex="0" aria-label="Open the remote" data-i18n-aria="open_remote" hidden>
@@ -1191,6 +1733,10 @@
       during_film: 'Available during movie playback', confirm_power_off: 'Turn off the OPPO?', restart_oppo: 'Restart the OPPO', sound_lost_title: 'The sound goes to the TV', sound_lost_body: 'The OPPO sends the film’s sound to HDMI 1 (the TV{0}) instead of the amplifier{1}. Unplug the OPPO for 15 seconds, plug it back in and turn it on: that brings it back (a restart from the remote may not).', sound_lost_amp: ', which receives: {0}', sound_lost_hide: 'Hide', confirm_restart: 'Restart the OPPO? Playback stops; it takes about 30 seconds, like unplugging it.', restart_failed: 'Restart failed', powering_on: 'Turning on the OPPO…',
       signed_in_as: 'Signed in as {0}',
       trailer: 'Trailer', trailer_n: 'Trailer {0}', trailer_open: 'Open the trailer', trailer_on_tv: 'Play the trailer on the TV (OPPO)', trailer_local_only: 'This film’s trailer is a file: play it on the TV.', close: 'Close', now_playing: 'Now playing', room_title: 'Room', src_title: 'OPPO input', src_now: 'Now: {0}', src_standby: 'The OPPO is in standby: turn it on to change its input.', src_note: 'On another input than its own player, the OPPO no longer plays your films: starting a film switches it back.', src_out_title: 'What comes out now', src_out_video: 'Picture', src_out_audio: 'Sound', src_out_none: 'Nothing is playing.', src_confirm: 'The film playing will be stopped.', src_confirm_yes: 'Switch', cancel: 'Cancel', src_open: 'OPPO input and outputs', src_player: 'Its own player', src_hdmi: 'HDMI in', src_arc: 'TV (ARC)', src_optical: 'Optical', src_coax: 'Coaxial', src_usb: 'USB DAC', src_bypass: 'HDMI bypass', disc_short: 'Menu', popup_short: 'Pop-up', greet_morning: 'Good morning', greet_afternoon: 'Good afternoon', greet_evening: 'Good evening', from_start_short: 'From the start', no_menus_short: 'No menus', chapter_of: 'Chapter {0} of {1}', room: 'Home cinema', room_kind: 'OPPO · TV · amp', oppo_home_short: 'OPPO home', player_kind: 'Player', amp_kind: 'Amplifier', volume_word: 'Volume', output_oppo: 'OPPO output ', home_tab: 'Home', library_tab: 'Library', navigation: 'Navigation', back10: 'Back 10 seconds', fwd30: 'Forward 30 seconds', info_aria: 'OPPO information on screen', info_short: 'Info', options_key: 'Options', time_left: '{0} left', resume_go: 'Resume', player_off: 'Off or out of reach', player_ready: 'Ready', open_remote_short: 'Remote',
+      account_display: 'Account and display', appearance: 'Appearance', ap_dark: 'Dark', ap_light: 'Light', ap_auto: 'Auto', ap_contrast: 'Contrast', ap_contrast_full: 'High contrast',
+      style: 'Style', style_hint: 'Cinema: glass over the film. Studio: airy, very rounded. Console: flat, dense, amplifier faceplate.', st_cinema: 'Cinema', st_atelier: 'Studio', st_console: 'Console',
+      accent: 'Accent', ac_film: 'Follows the film', ac_amber: 'Amber', ac_steel: 'Steel', ac_sage: 'Sage', ac_coral: 'Coral',
+      showtime_hint: 'Turns the OPPO, the TV and the amplifier on or off at once.',
       states: {
         'PLAY': 'Playing', 'PAUSE': 'Paused', 'STOP': 'Stopped', 'DISC MENU': 'Disc menu',
         'HOME MENU': 'OPPO home menu', 'MEDIA CENTER': 'Media center', 'SCREEN SAVER': 'Screen saver',
@@ -1249,6 +1795,10 @@
       during_film: 'Disponible pendant la lecture du film', confirm_power_off: 'Éteindre l’OPPO ?', restart_oppo: 'Redémarrer l’OPPO', sound_lost_title: 'Le son part vers la TV', sound_lost_body: 'L’OPPO envoie le son du film sur HDMI 1 (la TV{0}) au lieu de l’ampli{1}. Débranchez l’OPPO 15 secondes, rebranchez-le et rallumez-le : c’est ce qui le ramène (un redémarrage depuis la télécommande peut ne pas suffire).', sound_lost_amp: ', qui reçoit : {0}', sound_lost_hide: 'Masquer', confirm_restart: 'Redémarrer l’OPPO ? La lecture s’arrête ; cela prend environ 30 secondes, comme un débranchement.', restart_failed: 'Échec du redémarrage', powering_on: 'Allumage de l’OPPO…',
       signed_in_as: 'Connecté : {0}',
       trailer: 'Bande-annonce', trailer_n: 'Bande-annonce {0}', trailer_open: 'Ouvrir la bande-annonce', trailer_on_tv: 'Lire la bande-annonce sur la télé (OPPO)', trailer_local_only: 'La bande-annonce de ce film est un fichier : lis-la sur la télé.', close: 'Fermer', now_playing: 'Lecture en cours', room_title: 'Salle', src_title: 'Entrée de l’OPPO', src_now: 'En ce moment : {0}', src_standby: 'L’OPPO est en veille : allume-le pour changer d’entrée.', src_note: 'Sur une autre entrée que son lecteur, l’OPPO ne lit plus tes films : lancer un film le remet sur son lecteur.', src_out_title: 'Ce qui sort en ce moment', src_out_video: 'Image', src_out_audio: 'Son', src_out_none: 'Rien en lecture.', src_confirm: 'Le film en cours sera arrêté.', src_confirm_yes: 'Changer', cancel: 'Annuler', src_open: 'Entrée et sorties de l’OPPO', src_player: 'Lecteur interne', src_hdmi: 'HDMI', src_arc: 'ARC télé', src_optical: 'Optique', src_coax: 'Coaxiale', src_usb: 'USB DAC', src_bypass: 'HDMI direct', disc_short: 'Menu', popup_short: 'Pop-up', greet_morning: 'Bonjour', greet_afternoon: 'Bonjour', greet_evening: 'Bonsoir', from_start_short: 'Du début', no_menus_short: 'Sans menus', chapter_of: 'Chapitre {0} sur {1}', room: 'Salle', room_kind: 'OPPO · télé · ampli', oppo_home_short: 'Accueil OPPO', player_kind: 'Lecteur', amp_kind: 'Ampli', volume_word: 'Volume', output_oppo: 'Sortie OPPO ', home_tab: 'Accueil', library_tab: 'Bibliothèque', navigation: 'Navigation', back10: 'Reculer de 10 secondes', fwd30: 'Avancer de 30 secondes', info_aria: 'Informations de l’OPPO à l’écran', info_short: 'Infos', options_key: 'Options', time_left: 'reste {0}', resume_go: 'Reprendre', player_off: 'Éteint ou injoignable', player_ready: 'Prêt', open_remote_short: 'Télécommande',
+      account_display: 'Compte et affichage', appearance: 'Apparence', ap_dark: 'Sombre', ap_light: 'Clair', ap_auto: 'Auto', ap_contrast: 'Contraste', ap_contrast_full: 'Contraste élevé',
+      style: 'Style', style_hint: 'Cinéma : verre et pochette. Atelier : aéré, très arrondi. Console : mat, serré, façade d’ampli.', st_cinema: 'Cinéma', st_atelier: 'Atelier', st_console: 'Console',
+      accent: 'Accent', ac_film: 'Suit le film', ac_amber: 'Ambre', ac_steel: 'Acier', ac_sage: 'Sauge', ac_coral: 'Corail',
+      showtime_hint: 'Allume ou éteint l’OPPO, la télé et l’ampli d’un coup.',
       states: {
         'PLAY': 'Lecture', 'PAUSE': 'Pause', 'STOP': 'Arrêt', 'DISC MENU': 'Menu du disque',
         'HOME MENU': 'Accueil de l’OPPO', 'MEDIA CENTER': 'Centre multimédia', 'SCREEN SAVER': 'Économiseur d’écran',
@@ -1318,27 +1868,36 @@
 
   // 0.25: the OPPO's picture as labels: 4K / 1080p / 576i, i/s, bits, the HDR (a conversion in one label: "HDR10 → DV")
   function picLabels(p) {
-    function sg(cls, text) { return el('span', { class: 'sg ' + cls, text: text }); }
+    // quiet for the size, the rate and the depth; filled violet for Dolby Vision, amber for the other HDR (fixed colours)
+    function sg(cls, text) { return el('span', { 'class': 'fl ' + (cls === 'dv' || cls === 'hdr' ? cls : 'q'), text: text }); }
     var n = p.Res ? [sg(p.Class || '', p.Res)] : [];   // without vidinfo the size may come later than the HDR
     if (p.Fps) n.push(sg('', p.Fps + (LANG === 'fr' ? ' i/s' : ' fps')));
-    if (p.Bits >= 10) n.push(sg('bits', p.Bits + (LANG === 'fr' ? ' bits' : '-bit')));
+    if (p.Bits >= 10) n.push(sg('', p.Bits + (LANG === 'fr' ? ' bits' : '-bit')));
     if (p.From) {
-      var c = el('span', { class: 'sg dv' });
-      c.appendChild(el('span', { class: p.From === 'HDR10' ? 'h' : 's', text: p.From }));
-      c.appendChild(el('span', { class: 'a', text: '→' }));
-      c.appendChild(el('span', { class: 'd', text: 'DV' }));
+      var c = el('span', { 'class': 'fl dv' });
+      c.appendChild(el('span', { text: p.From }));
+      c.appendChild(el('span', { text: '→' }));
+      c.appendChild(el('span', { text: 'DV' }));
       n.push(c);
     } else if (p.Hdr) n.push(sg(p.Hdr === 'Dolby Vision' ? 'dv' : p.Hdr === 'SDR' ? '' : 'hdr', p.Hdr));
     return n;
   }
-  // one line always: tighter labels, then without the bit depth, when the phone is too narrow
-  function fitLabels(v) {
-    if (!v.clientWidth) return;                  // not on screen: measured at the next poll
-    v.classList.remove('tight', 'tighter');
-    if (v.scrollWidth > v.clientWidth + 1) v.classList.add('tight');
-    if (v.scrollWidth > v.clientWidth + 1) v.classList.add('tighter');
+  /**
+   * A sound line as labels: Atmos / DTS:X becomes a teal label (first), the rest stays quiet text ("Français TrueHD 7.1").
+   * Only what the text says: nothing is invented.
+   */
+  function soundNodes(text) {
+    var out = [];
+    if (!text) return out;
+    var m = /(Dolby\s+Atmos|Atmos|DTS:X)/i.exec(text), rest = text;
+    if (m) {
+      out.push(el('span', { 'class': 'fl at', text: m[1] }));
+      rest = text.replace(m[0], ' ');
+    }
+    rest = rest.replace(/\s+/g, ' ').replace(/(^|\s)·(\s·)+/g, '$1·').replace(/^[\s·]+|[\s·]+$/g, '');
+    if (rest) out.push(el('span', { 'class': 'dtx', text: rest }));
+    return out;
   }
-  window.addEventListener('resize', function () { var v = document.querySelector('.po-vid'); if (v) fitLabels(v); });
   function el(tag, attrs, children) {
     var n = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
@@ -1484,6 +2043,40 @@
     try { localStorage.setItem('oppoRemote.lite', this.checked ? '1' : '0'); } catch (e) { /* this session only */ }
   });
 
+  // Appearance, style, accent: applied at once (no Apply button), stored on this device by OppoTheme (see <head>).
+  (function () {
+    var T = window.OppoTheme;
+    var groups = Array.prototype.slice.call(document.querySelectorAll('#theme-panel [data-tk]'));
+    function sync() {
+      var cur = T ? T.get() : {};
+      groups.forEach(function (g) {
+        Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
+          var on = b.getAttribute('data-v') === cur[g.getAttribute('data-tk')];
+          b.setAttribute('aria-checked', on ? 'true' : 'false');
+          b.tabIndex = on ? 0 : -1;
+        });
+      });
+    }
+    groups.forEach(function (g) {
+      var key = g.getAttribute('data-tk');
+      g.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button') : null;
+        if (!b || !T) return;
+        T.set(key, b.getAttribute('data-v')); sync(); setTimeout(glide, 0);
+      });
+      g.addEventListener('keydown', function (e) {   // arrows move the choice inside the group (radio group)
+        var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d || !T) return;
+        var bs = Array.prototype.slice.call(g.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        if (i < 0) return;
+        e.preventDefault();
+        var n = bs[(i + d + bs.length) % bs.length];
+        T.set(key, n.getAttribute('data-v')); sync(); n.focus();
+      });
+    });
+    sync();
+  })();
+
   $('logout').addEventListener('click', function () {
     androidMedia('');
     renderAmp(null);
@@ -1581,14 +2174,14 @@
         remote('/Badges', { Ids: chunk.map(function (c) { return c.getAttribute('data-id'); }).join(',') }).then(function (list) {
           (list || []).forEach(function (b) {
             var tags = [];
-            if (b.Resolution === '4K') tags.push({ t: '4K', c: '' });
+            if (b.Resolution === '4K') tags.push({ t: '4K', c: 'q' });
             if (b.Hdr === 'DV') tags.push({ t: 'DV', c: 'dv' });
             else if (b.Hdr) tags.push({ t: b.Hdr, c: 'hdr' });
-            if (b.Is3D) tags.push({ t: '3D', c: '' });
+            if (b.Is3D) tags.push({ t: '3D', c: 'q' });
             if (!tags.length) return;
             container.querySelectorAll('.card[data-id="' + b.Id + '"] .poster').forEach(function (p) {
               if (p.querySelector('.cb')) return;
-              p.appendChild(el('span', { 'class': 'cb' }, [el('span', { text: tags.map(function (x) { return x.t; }).join(' · ') })]));
+              p.appendChild(el('span', { 'class': 'cb' }, tags.map(function (x) { return el('span', { 'class': 'fl ' + x.c, text: x.t }); })));
             });
           });
         }).catch(function () { /* labels are optional */ });
@@ -1834,6 +2427,7 @@
     currentKey = r.key;
     currentRoute = r;
     document.body.classList.toggle('on-home', r.name === 'home' || r.name === 'libs' || r.name === 'source');   // their own large title
+    document.body.setAttribute('data-route', r.name);
     markTab(r);
     ambientFor(r);
     $('nav-back').hidden = r.name === 'home';
@@ -1859,6 +2453,7 @@
       entry = { key: r.key, node: null, scroll: 0, title: '' };
       entry.node = build(r, entry);
       $('views').appendChild(entry.node);
+      $('views').appendChild($('account-box'));   // the Room page's last section stays after the page shown
       cache.set(r.key, entry);
       trimCache();
     } else {
@@ -2259,7 +2854,9 @@
   /** Accent readable on the dark page from the picture's main colour (same rule as OPPO Music: lightness 70 %). */
   function filmColour(url) {
     var root = document.documentElement.style;
-    function apply(c) { root.setProperty('--accent', c ? c.accent : '#9db8e8'); root.setProperty('--deep', c ? c.deep : '#1d2333'); }
+    // The CSS makes the accent from the film's hue and saturation (lightness fixed by the appearance, see --accent);
+    // --bb dims a bright picture behind the page. A violet film gets a nearly neutral accent: never the Dolby Vision label's colour.
+    function apply(c) { root.setProperty('--fah', c ? c.h : 214); root.setProperty('--fas', c ? c.s + '%' : '50%'); root.setProperty('--bb', c ? c.bb : '.8'); }
     if (!url) return apply(null);
     if (colorCache[url] !== undefined) return apply(colorCache[url]);
     var img = new Image();
@@ -2267,9 +2864,10 @@
       try {
         var cv = document.createElement('canvas'); cv.width = cv.height = 32;
         var g = cv.getContext('2d'); g.drawImage(img, 0, 0, 32, 32);
-        var d = g.getImageData(0, 0, 32, 32).data, bins = {};
+        var d = g.getImageData(0, 0, 32, 32).data, bins = {}, lsum = 0;
         for (var i = 0; i < d.length; i += 4) {
           var hsl = toHsl(d[i], d[i + 1], d[i + 2]);
+          lsum += hsl[2];
           if (hsl[2] < .12 || hsl[2] > .92) continue;
           var k = Math.round(hsl[0] * 18) % 18, w = .25 + hsl[1];
           var b = bins[k] || (bins[k] = { w: 0, h: 0, s: 0 });
@@ -2277,12 +2875,13 @@
         }
         var best = null;
         Object.keys(bins).forEach(function (k) { if (!best || bins[k].w > best.w) best = bins[k]; });
-        var c = null;
+        var c = null, lum = lsum / (d.length / 4);
         if (best && best.w > 20) {
-          var h = best.h / best.w, sat = best.s / best.w;
-          sat = sat > .08 ? Math.max(sat, .42) : sat;
-          c = { accent: 'hsl(' + Math.round(h * 360) + ' ' + Math.round(Math.min(sat, .85) * 100) + '% 70%)',
-                deep: 'hsl(' + Math.round(h * 360) + ' ' + Math.round(Math.min(sat, .55) * 100) + '% 16%)' };
+          var h = Math.round(best.h / best.w * 360), sat = best.s / best.w;
+          sat = sat > .08 ? Math.min(Math.max(sat, .38), .72) : sat;
+          var s100 = Math.round(sat * 100);
+          if (h > 245 && h < 305) s100 = Math.min(s100, 22);
+          c = { h: h, s: s100, bb: lum > .55 ? '.5' : lum < .2 ? '1.15' : '.8' };
         }
         colorCache[url] = c;
         if (url === artNow) apply(c);
@@ -2567,7 +3166,7 @@
     }
     function drawAudioBadges(stream) {
       Array.prototype.forEach.call(badges.querySelectorAll('.vb.aud'), function (b) { b.remove(); });
-      audioBadges(stream).forEach(function (t) { badges.appendChild(el('span', { 'class': 'vb aud', text: t })); });
+      audioBadges(stream).forEach(function (t) { badges.appendChild(el('span', { 'class': 'vb aud' + (/^(Atmos|DTS:X)\b/.test(t) ? ' at' : ''), text: t })); });
     }
     if (sourceSel) sourceSel.addEventListener('change', fillTracks);
     var audioTile = el('button', { 'class': 'ttile', type: 'button' }, [el('small', { text: t('audio') }), el('b', { text: '—' })]);
@@ -2846,32 +3445,32 @@
     drawSleep(s);
     if (!playing) $('p-out').hidden = true;
     else {
-      // As in 0.23, the OPPO's output on one line (resolution and frame rate, HDR or Dolby Vision, sound track), then in
-      // the home edition what the amplifier decodes (its format sensor in Home Assistant, else its sound mode) with its volume.
+      // The OPPO's output as one dark readout: the picture in labels (size, rate, depth, HDR or Dolby Vision), its sound
+      // under it (Atmos / DTS:X as a label), then in the home edition what the amplifier decodes (its format sensor in
+      // Home Assistant, else its sound mode) with its volume.
       var out = $('p-out');
       out.textContent = '';
       var vol = !$('amp-row').hidden && $('amp-value').textContent !== '—' ? $('amp-value').textContent : '';
       var sound = last.outAudio && last.outAudio.replace(/\s*·\s*(piste|track) \d+\/\d+/, '');
-      if (last.outPic) {   // 0.25: the picture in coloured labels on one line, the sound under it
-        var prow = el('div', { class: 'po-row' }), stack = el('span', { class: 'po-stack' }), vid = el('span', { class: 'po-vid' });
-        prow.appendChild(el('b', { text: 'OPPO' }));
-        picLabels(last.outPic).forEach(function (n) { vid.appendChild(n); });
-        stack.appendChild(vid);
-        if (sound) stack.appendChild(el('span', { text: sound }));
-        prow.appendChild(stack);
-        out.appendChild(prow);
-      }
-      [['OPPO', last.outPic ? '' : [last.outVideo, sound].filter(Boolean).join(' · ')],
-       [t('amp_kind'), HOME_UI && last.ampFormat ? [last.ampFormat, vol].filter(Boolean).join(' · ') : '']].forEach(function (x) {
-        if (!x[1]) return;
-        var row = el('div', { class: 'po-row' });
-        row.appendChild(el('b', { text: x[0] }));
-        row.appendChild(el('span', { text: x[1] }));
+      function dp(label, nodes) {
+        var box = el('span', { 'class': 'fls' }), row = el('div', { 'class': 'dp' }, [el('b', { text: label }), box]);
+        nodes.forEach(function (n) { box.appendChild(n); });
         out.appendChild(row);
-      });
+      }
+      if (last.outPic) {
+        dp('OPPO', picLabels(last.outPic));
+        if (sound) dp('', soundNodes(sound));
+      } else {
+        var txt = last.outVideo ? [el('span', { 'class': 'dtx', text: last.outVideo })] : [];
+        dp('OPPO', txt.concat(soundNodes(sound)));
+        if (!txt.length && !sound) out.lastChild.remove();
+      }
+      if (HOME_UI && last.ampFormat) {
+        var an = soundNodes(last.ampFormat);
+        if (vol) an.push(el('span', { 'class': 'dnum', text: vol }));
+        dp(t('amp_kind'), an);
+      }
       out.hidden = !out.childNodes.length;
-      var pv = out.querySelector('.po-vid');
-      if (pv) fitLabels(pv);
     }
     // The film's sound gone to the TV instead of the amplifier (the plugin watches it with vidinfo): until hidden.
     var al = playing && s.SoundAlert && s.SoundAlert.At !== hiddenSoundAlert ? s.SoundAlert : null;
@@ -3190,14 +3789,21 @@
     if (!show) return;
     $('amp-name').textContent = a.Name || t('amplifier');
     $('amp-row').querySelector('.dh-kind').hidden = !a.Name;   // no name: "Amplifier" once, not twice
-    var value;
+    var value, unit = '';
     if (!a.Available) value = '—';
     else if (!a.On) value = t('amp_off');
     else if (a.Muted) value = t('muted');
-    else if (a.VolumeDb != null) value = (a.VolumeDb > 0 ? '+' : '') + Math.round(a.VolumeDb * 2) / 2 + ' dB';
-    else if (a.Volume != null) value = Math.round(a.Volume * 100) + ' %';
+    else if (a.VolumeDb != null) {
+      var db = Math.round(a.VolumeDb * 2) / 2;
+      value = (db > 0 ? '+' : db < 0 ? '−' : '') + String(Math.abs(db)); unit = 'dB';
+      if (LANG === 'fr') value = value.replace('.', ',');
+    }
+    else if (a.Volume != null) { value = String(Math.round(a.Volume * 100)); unit = '%'; }
     else value = '—';
-    $('amp-value').textContent = value;
+    var av = $('amp-value');
+    av.textContent = '';
+    av.appendChild(el('span', { text: value }));
+    if (unit) av.appendChild(el('small', { text: ' ' + unit }));
     $('amp-level').classList.toggle('muted', !!(a.Available && a.Muted));
     $('vol-mute').classList.toggle('on', !!a.Muted);
   }
@@ -3344,8 +3950,22 @@
       markTab(currentRoute);
     }).catch(function () { /* libraries come later */ });
   }
+  /** Desktop side panel: one highlight that glides to the current tab (or the one hovered). */
+  function glide(hover) {
+    var hl = document.querySelector('.tabbar .side-hl'), bar = $('tabbar'), cur = hover || bar.querySelector('a[aria-current]');
+    if (!hl || !cur || !cur.offsetHeight || getComputedStyle(hl).display === 'none') return;
+    hl.style.transform = 'translate(' + cur.offsetLeft + 'px,' + cur.offsetTop + 'px)';
+    hl.style.width = cur.offsetWidth + 'px'; hl.style.height = cur.offsetHeight + 'px';
+    hl.style.opacity = hover && !hover.hasAttribute('aria-current') ? '.6' : '1';
+    bar.classList.add('has-hl');
+  }
+  window.addEventListener('resize', function () { glide(); });
+  $('tabbar').addEventListener('mouseover', function (e) { var a = e.target.closest ? e.target.closest('a') : null; if (a) glide(a); });
+  $('tabbar').addEventListener('mouseleave', function () { glide(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { glide(); });
   function markTab(r) {
     if (!r) return;
+    setTimeout(glide, 0);
     Array.prototype.forEach.call(document.querySelectorAll('#tabbar a'), function (a) {
       var tab = a.getAttribute('data-tab');
       var on = tab === r.name && (tab !== 'lib' || a.getAttribute('data-lib') === r.id) || (tab === 'libs' && r.name === 'lib' && !wide());
@@ -3405,6 +4025,7 @@
     var off = el('button', { 'class': 'pill', type: 'button', html: icon('power') }, [t('all_off')]);
     on.addEventListener('click', function () { seance(true); });
     off.addEventListener('click', function () { seance(false); });
+    seanceBox.appendChild(el('p', { 'class': 'gs', text: t('showtime_hint') }));
     seanceBox.appendChild(el('div', { 'class': 'row' }, [on, off]));
     if (!HOME_UI) seanceBox.hidden = true;
     var srcBox = el('section', { 'class': 'room-box' }, [
@@ -3424,8 +4045,16 @@
       stateLine.textContent = standby ? t('src_standby') : current === null ? '' : t('src_now', t(SOURCES[current][2]));
       out.textContent = '';
       var ampVol = $('amp-value').textContent !== '—' && !$('amp-row').hidden ? $('amp-value').textContent : null;
-      [[t('src_out_video'), last.outVideo], [t('src_out_audio'), last.outAudio], [t('amplifier'), [last.ampFormat, ampVol].filter(Boolean).join(' · ') || null]]
-        .forEach(function (r) { if (r[1]) { out.appendChild(el('dt', { text: r[0] })); out.appendChild(el('dd', { text: r[1] })); } });
+      var soundOut = last.outAudio && last.outAudio.replace(/\s*·\s*(piste|track) \d+\/\d+/, '');
+      var ampNodes = last.ampFormat ? soundNodes(last.ampFormat) : [];
+      if (ampVol) ampNodes.push(el('span', { 'class': 'dnum', text: ampVol }));
+      [[t('src_out_video'), last.outPic ? picLabels(last.outPic) : last.outVideo ? [el('span', { 'class': 'dtx', text: last.outVideo })] : null],
+       [t('src_out_audio'), soundNodes(soundOut)], [t('amplifier'), ampNodes]]
+        .forEach(function (r) {
+          if (!r[1] || !r[1].length) return;
+          out.appendChild(el('dt', { text: r[0] }));
+          out.appendChild(el('dd', null, r[1]));
+        });
       if (!out.childNodes.length) out.appendChild(el('dd', { 'class': 'note', text: t('src_out_none') }));
     }
     function load() {
@@ -3516,8 +4145,11 @@
     remote('/Badges', { Ids: item.Id }).then(function (list) {
       var b = (list || [])[0];
       if (!b) return;
-      var tags = [b.Resolution === '4K' ? '4K' : null, b.Hdr === 'DV' ? 'Dolby Vision' : b.Hdr || null, b.Is3D ? '3D' : null].filter(Boolean);
-      if (tags.length) fmt.textContent = [item.ProductionYear].concat(tags).filter(Boolean).join(' · ');
+      var tags = [b.Resolution === '4K' ? ['4K', 'q'] : null, b.Hdr === 'DV' ? ['DV', 'dv'] : b.Hdr ? [b.Hdr, 'hdr'] : null, b.Is3D ? ['3D', 'q'] : null].filter(Boolean);
+      if (!tags.length) return;
+      var fls = el('span', { 'class': 'fls' }, tags.map(function (x) { return el('span', { 'class': 'fl ' + x[1], text: x[0] }); }));
+      fmt.textContent = item.ProductionYear ? String(item.ProductionYear) + ' ' : '';
+      fmt.appendChild(fls);
     }).catch(function () { /* the year only */ });
     return hero;
   }

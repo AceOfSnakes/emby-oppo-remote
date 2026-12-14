@@ -51,7 +51,7 @@ namespace Emby.Oppo
     [Unauthenticated]
     public sealed class RemoteIcon512 { }
 
-    [Route("/Oppo/Remote/fonts/{Name}", "GET", Summary = "Fonts of the remote (Inter, Inter Tight, IBM Plex Mono; SIL Open Font License)")]
+    [Route("/Oppo/Remote/fonts/{Name}", "GET", Summary = "Font of the remote (Onest; SIL Open Font License)")]
     [Unauthenticated]
     public sealed class RemoteFont
     {
@@ -366,7 +366,7 @@ namespace Emby.Oppo
         public object Get(RemoteIcon512 request) => Embedded("icon512.png", "image/png");
 
         private static readonly HashSet<string> Fonts = new HashSet<string>(StringComparer.Ordinal)
-            { "inter-latin.woff2", "inter-tight-latin.woff2", "plex-mono-500-latin.woff2" };
+            { "onest.woff2" };
 
         // Fonts change only with the plugin: cached for a year by the phone.
         public object Get(RemoteFont request)
