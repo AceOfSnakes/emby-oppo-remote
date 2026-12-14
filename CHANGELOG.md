@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.28.0-beta3
 
-New look for the web remote (the page served by the plugin, so the browser and both Android apps change together; the apps themselves are unchanged).
+Pre-release. New look for the web remote (the page served by the plugin, so the browser and both Android apps change together; the apps themselves are unchanged).
 
 - Glass panels, Onest font, hairline sections on the Room screen, no coloured glows. Five tabs on a phone (Home, Library, Search, Remote, Room) in a floating bottom bar with the mini player above it; on a wide screen a side panel with a gliding highlight and the remote docked on the right.
 - The accent follows the film (hue taken from its picture, fixed lightness) and is used only for progress, the current chapter, the selection and the main action. A violet picture gets a nearly neutral accent so it never looks like the Dolby Vision label.
@@ -10,6 +10,7 @@ New look for the web remote (the page served by the plugin, so the browser and b
 - The playback screen reads out the OPPO and the amplifier on one dark display; the amplifier volume is **+** / **−** buttons with the value in large digits (OPPO Home app), mute kept.
 - Room screen: **Account and display** (moved from the bottom of the remote) now holds **Appearance** (Dark, Light, Auto, High contrast), **Style** (Cinema, Studio, Console) and **Accent** (follows the film, amber, steel, sage, coral), applied at once and stored on the device; language, light mode and sign out are there too.
 - The remote's font is now Onest (Inter, Inter Tight and IBM Plex Mono are no longer shipped).
+- Emby.Oppo 0.28.0-beta3, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
 
 ## v0.28.0-beta2
 
