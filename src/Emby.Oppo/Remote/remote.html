@@ -670,7 +670,7 @@
     --accent-ink: #0d1016;
     --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
     --deep: #1d2333;
-    --glass: rgba(14, 15, 20, .62);
+    --glass: rgba(14, 15, 20, .8);
   }
   /* the page's colour on the root only: a body background would cover the blurred picture (z-index -1) */
   html { background: var(--ink); }
@@ -813,8 +813,6 @@
   .src-out { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13.5px; }
   .src-out dt { color: var(--muted); }
   .src-out dd { margin: 0; font-family: var(--mono); font-size: 12.5px; }
-  .room-box.link-only { background: none; border: 0; padding: 0; }
-  .room-box.link-only > .dev-head, .room-box.link-only > .row { display: none; }
   .room-link { margin-top: 2px; justify-content: center; font-size: 13.5px; min-height: 40px; text-decoration: none; }
   /* 0.24: trailers */
   .hero { position: relative; }
@@ -927,7 +925,7 @@
     --ink: #0b0c0f; --text: #f4f2ee; --text-2: rgba(244, 242, 238, .88); --muted: rgba(244, 242, 238, .76); --faint: rgba(244, 242, 238, .6);
     --tint: rgba(255, 255, 255, .075); --tint-2: rgba(255, 255, 255, .12);
     --surface: var(--tint); --surface-2: var(--tint-2); --surface-3: rgba(255, 255, 255, .17);
-    --line: rgba(255, 255, 255, .13); --glass: rgba(18, 20, 26, .56); --disp: rgba(6, 7, 9, .62);
+    --line: rgba(255, 255, 255, .13); --glass: rgba(18, 20, 26, .8); --disp: rgba(6, 7, 9, .62);
     --ah: var(--fah, 214); --as: var(--fas, 50%);
     --accent: hsl(var(--ah) var(--as) 74%); --accent-ink: #0c0d10; --acc-text: var(--accent);
     --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
@@ -946,7 +944,7 @@
     color-scheme: light;
     --ink: #f1f2f5; --text: #15171c; --text-2: rgba(21, 23, 28, .9); --muted: rgba(21, 23, 28, .74); --faint: rgba(21, 23, 28, .6);
     --tint: rgba(255, 255, 255, .55); --tint-2: rgba(20, 22, 28, .075); --surface-3: rgba(20, 22, 28, .12);
-    --line: rgba(20, 22, 28, .15); --glass: rgba(255, 255, 255, .66); --disp: rgba(20, 22, 28, .065);
+    --line: rgba(20, 22, 28, .15); --glass: rgba(255, 255, 255, .84); --disp: rgba(20, 22, 28, .065);
     --accent: hsl(var(--ah) var(--as) 28%); --accent-ink: #fff; --acc-text: hsl(var(--ah) var(--as) 23%);
     --ok: #1d7f45; --danger: #a8201a; --warn: #a8201a; --panel: #fff; --bar-solid: #fafbfc; --hl: rgba(255, 255, 255, .9); --tick: rgba(20, 22, 28, .3);
     --sh: 0 8px 24px rgba(40, 34, 20, .1);
@@ -1191,7 +1189,6 @@
   #player .room-box { border-top: 1px solid var(--line); padding-top: 14px; }
   #player .room-box .dev-head .dh-ic, #player .room-box .dh-kind { display: none; }
   #player .room-box .dh-name { font-size: 15px; font-weight: 650; }
-  #room-box.link-only { display: none; }
   #player .room-box .room-link { display: none; }
   #player .room-box .pill { background: var(--tint-2); border: 0; border-radius: 999px; }
   #player details.card-box { border-top: 1px solid var(--line); padding-top: 12px; }
@@ -1613,14 +1610,6 @@
     <button class="pill" data-key="OPT" type="button"><svg><use href="#i-more"/></svg><span data-i18n="options_key">Options</span></button>
   </div>
 
-  <section class="room-box" id="room-box">
-    <div class="dev-head"><span class="dh-ic room"><svg><use href="#i-seance"/></svg></span><span class="dh-name" data-i18n="room">Home cinema</span><span class="dh-kind" data-i18n="room_kind">OPPO · TV · amp</span></div>
-    <div class="row">
-      <button class="pill" id="seance-on" type="button" data-i18n="showtime"><svg><use href="#i-seance"/></svg>Showtime</button>
-      <button class="pill" id="seance-off" type="button" data-i18n="all_off"><svg><use href="#i-power"/></svg>All off</button>
-    </div>
-    <a class="pill room-link" href="#/source"><svg><use href="#i-remote"/></svg><span data-i18n="src_open">OPPO input and outputs</span></a>
-  </section>
   <div class="scrim" id="scrim" hidden></div>
   <section class="card-box track-box" id="audio-box">
     <h2>Audio</h2>
@@ -3778,10 +3767,6 @@
   }
   $('back30').addEventListener('click', function () { jump(-10); });
   $('fwd30').addEventListener('click', function () { jump(30); });
-  $('seance-on').addEventListener('click', function () { seance(true); });
-  $('seance-off').addEventListener('click', function () { seance(false); });
-  // Standard edition (OPPO app): no Showtime / All off, so the block keeps only the link to the OPPO's input and outputs.
-  if (!HOME_UI) { $('seance-on').hidden = true; $('seance-off').hidden = true; $('room-box').classList.add('link-only'); }
 
   /** Amplifier volume and mute (home edition, Home Assistant configured on the server). */
   var ampKeysOn = null;
