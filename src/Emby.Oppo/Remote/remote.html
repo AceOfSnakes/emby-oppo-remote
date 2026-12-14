@@ -948,7 +948,7 @@
     --tint: rgba(255, 255, 255, .55); --tint-2: rgba(20, 22, 28, .075); --surface-3: rgba(20, 22, 28, .12);
     --line: rgba(20, 22, 28, .15); --glass: rgba(255, 255, 255, .66); --disp: rgba(20, 22, 28, .065);
     --accent: hsl(var(--ah) var(--as) 28%); --accent-ink: #fff; --acc-text: hsl(var(--ah) var(--as) 23%);
-    --ok: #1d7f45; --danger: #b3261e; --warn: #b3261e; --panel: #fff; --bar-solid: #fafbfc; --hl: rgba(255, 255, 255, .9); --tick: rgba(20, 22, 28, .3);
+    --ok: #1d7f45; --danger: #a8201a; --warn: #a8201a; --panel: #fff; --bar-solid: #fafbfc; --hl: rgba(255, 255, 255, .9); --tick: rgba(20, 22, 28, .3);
     --sh: 0 8px 24px rgba(40, 34, 20, .1);
   }
   /* high contrast: pure black and white, solid rules, no picture behind, no blur, no transparency */
@@ -1057,6 +1057,8 @@
   .cb .fl { height: 20px; padding: 0 6px; font-size: 11px; border-radius: 6px; gap: 3px; }
   .cb .fl.q { background: rgba(8, 9, 12, .72); color: #fff; box-shadow: none; }
   .cb .fl.hdr::before { display: none; }
+  html[data-theme] body .cb .fl.q:not(.dv):not(.hdr):not(.at) { background: rgba(8, 9, 12, .72); color: #fff; box-shadow: none; }
+  html[data-theme=hc] body .cb .fl.q:not(.dv):not(.hdr):not(.at) { background: #000; box-shadow: inset 0 0 0 1px #fff; }
   .hero { -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
   html[data-theme=light] .hero { opacity: .55; }
   html[data-theme=hc] .hero { filter: brightness(.75); }
@@ -1139,6 +1141,8 @@
   .dp > .fls, .dp > .dtx { min-width: 0; }
   .dtx { color: var(--text); font-weight: 500; }
   .dnum { color: var(--acc-text); font-weight: 650; font-variant-numeric: tabular-nums; }
+  /* docked remote: the readout sits between two hairlines (no panel inside the panel); the Console style keeps its black faceplate */
+  @media (min-width: 1100px) and (orientation: landscape) { html:not([data-style=console]) #player .display { background: none; box-shadow: none; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; -webkit-backdrop-filter: none; backdrop-filter: none; } }
   html[data-theme=light] .display { box-shadow: inset 0 0 0 1px var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .p-alert { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
 
@@ -1196,6 +1200,8 @@
   .pill.small { background: var(--tint-2); }
   .chip { border: 0; border-radius: 999px; background: var(--tint-2); font-weight: 550; }
   .track-box.sheet { background: var(--glass); }
+  #player section.card-box:not(.sheet) { background: none; border: 0; border-radius: 0; padding: 12px 0 0; border-top: 1px solid var(--line); }
+  #player #chap-box { border-top: 0; padding-top: 0; }
   .row-btns .pill, .pv-extra .pill { border-radius: 14px; }
   @media (min-width: 1100px) and (orientation: landscape) {
     #player .now.pv-card { background: none; }
@@ -1227,6 +1233,7 @@
   .toolbar .toggle[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
   .field select { width: 100%; }
   .trailer-btn { background: rgba(8, 9, 12, .55); color: #fff; }
+  .dtitle h1 { overflow-wrap: anywhere; text-wrap: balance; }
   @media (min-width: 1100px) and (orientation: landscape) { .dposter { width: 150px; } .dtitle h1 { font-size: 34px; } .dhead { margin-top: -130px; } }
 
   /* ---- Room: hairline sections, no boxes */
