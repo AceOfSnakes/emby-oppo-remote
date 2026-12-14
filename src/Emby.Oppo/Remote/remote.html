@@ -1062,7 +1062,7 @@
   html[data-theme=hc] .hero { filter: brightness(.75); }
 
   /* ---- the floating bottom bar (phone): five tabs, labels of 11 px at least */
-  .tabbar { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 5px 2px; border-radius: 22px; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+  .tabbar { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr) minmax(0, 1.08fr) minmax(0, 1.42fr) minmax(0, .8fr); padding: 5px 3px; border-radius: 22px; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
   html[data-theme=light] .tabbar { box-shadow: var(--sh); }
   .tabbar a { position: relative; z-index: 1; border-radius: 16px; font-size: 11px; font-weight: 550; letter-spacing: -.02em; min-width: 0; white-space: nowrap; color: var(--muted); }
   .tabbar a[aria-current="page"], .tabbar a[aria-current="page"] svg { color: var(--text); }
