@@ -1,0 +1,22 @@
+{
+  "packages": [
+    {
+      "package": "EmbyOppoIntegration",
+      "version": "0.27.1-1000",
+      "dname": "Emby Oppo integration",
+      "desc": "Installs the custom Oppo plugin into Emby Server.",
+      "link": "https://github.com/run51/emby-oppo-remote/releases/download/v0.27.1/EmbyOppoIntegration-0.27.1.spk",
+      "md5": "918e2d07265cc05a3fe89d45609cede8",
+      "size": 1392640,
+      "maintainer": "Ace Of Snakes, run51",
+      "changelog": "\nWording only, no change in behaviour. The OPPO player patch 1.6.0 (UDP-205 patch, release v3.40) now plays disc images\nover DLNA by itself: ISO files, Blu-ray and DVD folders and the \"movie only\" reduced disc play as discs, with pause,\nresume, seek, stop and disc replacement, and nothing to set up. The [oppo-dv-mkv](https://github.com/fandangos/oppo-dv-mkv)\nmod is therefore **no longer required for \"Play over DLNA\"**: the settings page, the messages and the README now ask for\nthe player patch 1.6.0 or later (installed by OPPO USB Music, the Windows app OPPO DAC 7.1, or kept up to date by this\nplugin on a jailbroken player), or the oppo-dv-mkv mod with *DLNA Disc Images* on. If the mod is installed too, the patch\ntakes that part over when nothing unexpected is found, else the mod's hook keeps working. **Dolby Vision MKV** still\nneeds the oppo-dv-mkv mod (the patch leaves MKV files unchanged).\n\n- Emby.Oppo 0.27.1, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.\n\n\n**Install:** copy `Emby.Oppo.dll` and `Emby.IsoBluray.dll` into Emby's `plugins` folder and restart Emby. Android app: `OPPO.apk`, or `OPPO-Home.apk` with the home-automation buttons. Synology (Emby Server package on DSM 7): `EmbyOppoIntegration-*.spk`, installed by Package Center (Manual Install). See the README.\n",
+      "silent_upgrade": true,
+      "deppkgs": "EmbyServer",
+      "conflictpkgs": null,
+      "thumbnail": [
+        "https://run51.github.io/emby-oppo-remote/PACKAGE_ICON.PNG",
+        "https://run51.github.io/emby-oppo-remote/PACKAGE_ICON_256.PNG"
+      ]
+    }
+  ]
+}
