@@ -76,7 +76,7 @@ jobs:
             --arg link "https://github.com/${{ github.repository }}/releases/download/v${VERSION}/$(basename "$SPK_FILE")" \
             --arg md5 "$(md5sum "$SPK_FILE" | awk '{print $1}')" \
             --argjson size "$(stat -c%s "$SPK_FILE")" \
-            --arg changelog "$(grep -v '<img ' notes.md)" \
+            --arg changelog "$(python3 .github/scripts/dsm-changelog.py notes.md "https://github.com/${{ github.repository }}/releases/tag/v${VERSION}")" \
             --arg t72 "$PAGES/PACKAGE_ICON.PNG" \
             --arg t256 "$PAGES/PACKAGE_ICON_256.PNG" \
             '{ packages: [ {
