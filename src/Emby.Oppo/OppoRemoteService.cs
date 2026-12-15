@@ -201,6 +201,27 @@ namespace Emby.Oppo
         public string Id { get; set; }
     }
 
+    [Route("/Oppo/Remote/Picture", "GET", Summary = "The OPPO's picture settings: active picture mode, the adjustments of each mode, HDR rows")]
+    public sealed class RemotePicture : IReturn<PictureResult>
+    {
+    }
+
+    [Route("/Oppo/Remote/Picture", "POST", Summary = "Changes one picture setting: Kind = mode (Value 0-2), adjust (Profile 0-2, Item 0-5, Value), hdr, luminance, sdr or dv (Value = option)")]
+    public sealed class RemotePictureSet : IReturn<RemoteActionResult>
+    {
+        public string Kind { get; set; }
+        public int Profile { get; set; }
+        public int Item { get; set; }
+        public int Value { get; set; }
+    }
+
+    public sealed class PictureResult
+    {
+        public bool Ok { get; set; }
+        public string Message { get; set; }
+        public PictureState Picture { get; set; }
+    }
+
     [Route("/Oppo/Remote/Seek", "POST", Summary = "Seeks to a time in the current title")]
     public sealed class RemoteSeek : IReturn<RemoteActionResult>
     {
@@ -964,6 +985,50 @@ namespace Emby.Oppo
                 _logger.Info("OPPO: web remote, subtitles #{0}: {1}", request.Index, ok ? "OK" : "refused");
                 return new RemoteActionResult { Ok = ok, Message = ok ? null : L10n.T(Fr, "The OPPO refused the subtitles", "L'OPPO a refusé les sous-titres") };
             }
+        }
+
+        /// <summary>Picture settings, read once when the remote's Image panel opens (about 4 s: the player builds a file).</summary>
+        public async Task<object> Get(RemotePicture request)
+        {
+            using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
+            {
+                var picture = await Oppo.GetPictureSettings(Fr, cts.Token).ConfigureAwait(false);
+                return picture == null
+                    ? new PictureResult { Message = L10n.T(Fr, "The OPPO did not give its picture settings (off or out of reach?)", "L'OPPO n'a pas donné ses réglages d'image (éteint ou injoignable ?)") }
+                    : new PictureResult { Ok = true, Picture = picture };
+            }
+        }
+
+        public async Task<object> Post(RemotePictureSet request)
+        {
+            string kind = (request.Kind ?? "").Trim().ToLowerInvariant();
+            int menu, parent, row, value = request.Value;
+            if (kind == "mode")
+            {
+                if (value < 0 || value >= PictureSettings.Profiles) return Refused();
+                (menu, parent, row) = (PictureSettings.ModeList, PictureSettings.ModeParent, 0);
+            }
+            else if (kind == "adjust")
+            {
+                if (request.Profile < 0 || request.Profile >= PictureSettings.Profiles || request.Item < 0 || request.Item >= PictureSettings.Items) return Refused();
+                var range = PictureSettings.Adjustments[request.Item];
+                if (value < range.Min || value > range.Max) return Refused();
+                (menu, parent, row) = (0, PictureSettings.FirstProfileMenu + request.Profile, request.Item);
+            }
+            else
+            {
+                int i = Array.FindIndex(PictureSettings.HdrRows, h => h.Key == kind);
+                if (i < 0 || value < 0 || value > 15) return Refused();
+                (menu, parent, row) = (PictureSettings.HdrRows[i].Menu, PictureSettings.HdrParent, PictureSettings.HdrRows[i].Row);
+            }
+            using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
+            {
+                bool ok = await Oppo.SetSetup(menu, parent, row, value, cts.Token).ConfigureAwait(false);
+                _logger.Info("OPPO: web remote, picture {0} (profile {1}, item {2}) = {3}: {4}", kind, request.Profile, request.Item, value, ok ? "OK" : "refused");
+                return new RemoteActionResult { Ok = ok, Message = ok ? null : L10n.T(Fr, "The OPPO refused the setting", "L'OPPO a refusé le réglage") };
+            }
+
+            RemoteActionResult Refused() => new RemoteActionResult { Message = L10n.T(Fr, "Invalid picture setting", "Réglage d'image invalide") };
         }
 
         public async Task<object> Post(RemoteSeek request)

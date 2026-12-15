@@ -1418,6 +1418,37 @@
   html[data-theme=hc][data-style=console] :is(.ttile, .ver-btn) { background: #1c1c1c; }
   html[data-theme=hc][data-style=console] .display { --acc-text: hsl(var(--ah) var(--as) 82%); }
   .view.remote > *, #player > * { flex-shrink: 0; }
+  /* Image panel: the OPPO's picture modes and HDR rows, read and set over its phone-app interface (port 436) */
+  .track-tiles.has-pic { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 54px; }
+  .track-tiles.has-pic .ttile.info span { display: none; }
+  #pic-box .pic-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  #pic-box .pic-head h2 { margin: 0; }
+  #pic-box .pic-head small { color: var(--muted); font-size: 12.5px; }
+  .pic-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 12px 0 4px; padding: 4px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+  .pic-seg button { min-height: 42px; border: 0; border-radius: 12px; background: none; color: var(--text-2); font: inherit; font-weight: 600; font-size: 14px; }
+  .pic-seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+  .pic-hint { color: var(--muted); font-size: 12px; margin: 2px 2px 8px; }
+  .pic-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .pic-row label, .pic-row .pic-name { font-size: 14.5px; }
+  .pic-val { display: flex; align-items: center; gap: 6px; }
+  .pic-val output { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); }
+  .pic-val output.zero { color: var(--muted); font-weight: 500; }
+  .pic-step { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 18px; line-height: 1; }
+  .pic-row input[type=range] { grid-column: 1 / -1; width: 100%; margin: 4px 0 0; accent-color: var(--accent); height: 26px; }
+  .pic-opts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .pic-opts button { flex: 1 0 auto; min-height: 38px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font: inherit; font-size: 13px; }
+  .pic-opts button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  #pic-box details { margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 0 12px; }
+  #pic-box summary { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; font-weight: 600; font-size: 14.5px; cursor: pointer; list-style: none; }
+  #pic-box summary::-webkit-details-marker { display: none; }
+  #pic-box summary small { color: var(--muted); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pic-box details .pic-row { border-top: 1px solid var(--line); border-bottom: 0; padding: 10px 0; }
+  .pic-foot { display: flex; gap: 8px; margin-top: 14px; }
+  .pic-foot button { flex: 1; min-height: 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; font-size: 14px; }
+  .pic-foot button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .pic-wait { color: var(--muted); font-size: 14px; padding: 14px 2px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .pic-wait button { min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; }
+  @media (min-width: 1100px) and (orientation: landscape) { #pic-box .pic-foot .primary { display: none; } }
 </style>
 </head>
 <body>
@@ -1570,9 +1601,10 @@
     <button class="t-btn" data-key="NXT" aria-label="Next chapter" data-i18n-aria="next_chapter"><svg><use href="#i-next"/></svg></button>
   </div>
 
-  <div class="track-tiles" id="track-tiles">
+  <div class="track-tiles has-pic" id="track-tiles">
     <button class="ttile" type="button" data-sheet="audio-box"><small>Audio</small><b id="tt-audio">—</b></button>
     <button class="ttile" type="button" data-sheet="subs-box"><small data-i18n="subtitles">Subtitles</small><b id="tt-subs">—</b></button>
+    <button class="ttile" type="button" data-sheet="pic-box" id="tt-pic-btn"><small data-i18n="pic_title">Picture</small><b id="tt-pic">—</b></button>
     <button class="ttile info" type="button" data-key="OSD" aria-label="OPPO information on screen" data-i18n-aria="info_aria"><svg><use href="#i-info"/></svg><span data-i18n="info_short">Info</span></button>
   </div>
 
@@ -1619,6 +1651,11 @@
   <section class="card-box track-box" id="subs-box">
     <h2 data-i18n="subtitles">Subtitles</h2>
     <div class="chips" id="subtitles"><span class="empty" data-i18n="during_playback">Available during playback</span></div>
+  </section>
+
+  <section class="card-box track-box" id="pic-box">
+    <div class="pic-head"><h2 data-i18n="pic_title">Picture</h2><small data-i18n="pic_sub">the OPPO's settings</small></div>
+    <div id="pic-body"><div class="pic-wait"><span data-i18n="pic_intro">Picture modes and HDR of the OPPO.</span><button type="button" id="pic-load" data-i18n="pic_show">Read the settings</button></div></div>
   </section>
 
   <details class="card-box">
@@ -1728,7 +1765,7 @@
       no_tracks_here: 'No tracks on this title', refused_by_oppo: 'Refused by the OPPO', key_refused: 'Button refused',
       during_film: 'Available during movie playback', confirm_power_off: 'Turn off the OPPO?', restart_oppo: 'Restart the OPPO', sound_lost_title: 'The sound goes to the TV', sound_lost_body: 'The OPPO sends the film’s sound to HDMI 1 (the TV{0}) instead of the amplifier{1}. Unplug the OPPO for 15 seconds, plug it back in and turn it on: that brings it back (a restart from the remote may not).', sound_lost_amp: ', which receives: {0}', sound_lost_hide: 'Hide', confirm_restart: 'Restart the OPPO? Playback stops; it takes about 30 seconds, like unplugging it.', restart_failed: 'Restart failed', powering_on: 'Turning on the OPPO…',
       signed_in_as: 'Signed in as {0}',
-      trailer: 'Trailer', trailer_n: 'Trailer {0}', trailer_open: 'Open the trailer', trailer_on_tv: 'Play the trailer on the TV (OPPO)', trailer_local_only: 'This film’s trailer is a file: play it on the TV.', close: 'Close', now_playing: 'Now playing', room_title: 'Room', src_title: 'OPPO input', src_now: 'Now: {0}', src_standby: 'The OPPO is in standby: turn it on to change its input.', src_note: 'On another input than its own player, the OPPO no longer plays your films: starting a film switches it back.', src_out_title: 'What comes out now', src_out_video: 'Picture', src_out_audio: 'Sound', src_out_none: 'Nothing is playing.', src_confirm: 'The film playing will be stopped.', src_confirm_yes: 'Switch', cancel: 'Cancel', src_open: 'OPPO input and outputs', src_player: 'Its own player', src_hdmi: 'HDMI in', src_arc: 'TV (ARC)', src_optical: 'Optical', src_coax: 'Coaxial', src_usb: 'USB DAC', src_bypass: 'HDMI bypass', disc_short: 'Menu', popup_short: 'Pop-up', greet_morning: 'Good morning', greet_afternoon: 'Good afternoon', greet_evening: 'Good evening', from_start_short: 'From the start', no_menus_short: 'No menus', chapter_of: 'Chapter {0} of {1}', room: 'Home cinema', room_kind: 'OPPO · TV · amp', oppo_home_short: 'OPPO home', player_kind: 'Player', amp_kind: 'Amplifier', volume_word: 'Volume', output_oppo: 'OPPO output ', home_tab: 'Home', library_tab: 'Library', navigation: 'Navigation', back10: 'Back 10 seconds', fwd30: 'Forward 30 seconds', info_aria: 'OPPO information on screen', info_short: 'Info', options_key: 'Options', time_left: '{0} left', resume_go: 'Resume', player_off: 'Off or out of reach', player_ready: 'Ready', open_remote_short: 'Remote',
+      trailer: 'Trailer', trailer_n: 'Trailer {0}', trailer_open: 'Open the trailer', trailer_on_tv: 'Play the trailer on the TV (OPPO)', trailer_local_only: 'This film’s trailer is a file: play it on the TV.', close: 'Close', now_playing: 'Now playing', room_title: 'Room', src_title: 'OPPO input', src_now: 'Now: {0}', src_standby: 'The OPPO is in standby: turn it on to change its input.', src_note: 'On another input than its own player, the OPPO no longer plays your films: starting a film switches it back.', src_out_title: 'What comes out now', src_out_video: 'Picture', src_out_audio: 'Sound', src_out_none: 'Nothing is playing.', src_confirm: 'The film playing will be stopped.', src_confirm_yes: 'Switch', cancel: 'Cancel', src_open: 'OPPO input and outputs', src_player: 'Its own player', src_hdmi: 'HDMI in', src_arc: 'TV (ARC)', src_optical: 'Optical', src_coax: 'Coaxial', src_usb: 'USB DAC', src_bypass: 'HDMI bypass', disc_short: 'Menu', popup_short: 'Pop-up', greet_morning: 'Good morning', greet_afternoon: 'Good afternoon', greet_evening: 'Good evening', from_start_short: 'From the start', no_menus_short: 'No menus', chapter_of: 'Chapter {0} of {1}', room: 'Home cinema', room_kind: 'OPPO · TV · amp', oppo_home_short: 'OPPO home', player_kind: 'Player', amp_kind: 'Amplifier', volume_word: 'Volume', output_oppo: 'OPPO output ', home_tab: 'Home', library_tab: 'Library', navigation: 'Navigation', back10: 'Back 10 seconds', fwd30: 'Forward 30 seconds', info_aria: 'OPPO information on screen', info_short: 'Info', options_key: 'Options', pic_title: 'Picture', pic_sub: 'the OPPO’s settings', pic_intro: 'Picture modes and HDR of the OPPO.', pic_show: 'Read the settings', pic_set: 'Adjust', pic_loading: 'Reading the OPPO’s settings…', pic_failed: 'The OPPO did not give its picture settings.', pic_retry: 'Try again', pic_modes: 'Picture mode', pic_mode_n: 'Mode {0}', pic_mode_applied: 'Picture mode {0} applied', pic_hint: 'The OPPO applies each change at once.', pic_brightness: 'Brightness', pic_contrast: 'Contrast', pic_hue: 'Hue', pic_saturation: 'Saturation', pic_sharpness: 'Sharpness', pic_noise: 'Noise reduction', pic_off: 'Off', pic_less: 'Less {0}', pic_more: 'More {0}', pic_reset: 'Reset to zero', pic_reset_done: 'Mode {0} reset to zero', pic_refused: 'The OPPO refused the setting', pic_changed: '{0}: {1}',  time_left: '{0} left', resume_go: 'Resume', player_off: 'Off or out of reach', player_ready: 'Ready', open_remote_short: 'Remote',
       account_display: 'Account and display', appearance: 'Appearance', ap_dark: 'Dark', ap_light: 'Light', ap_auto: 'Auto', ap_contrast: 'Contrast', ap_contrast_full: 'High contrast',
       style: 'Style', style_hint: 'Cinema: glass over the film. Studio: airy, very rounded. Console: flat, dense, amplifier faceplate.', st_cinema: 'Cinema', st_atelier: 'Studio', st_console: 'Console',
       accent: 'Accent', ac_film: 'Follows the film', ac_amber: 'Amber', ac_steel: 'Steel', ac_sage: 'Sage', ac_coral: 'Coral',
@@ -1790,7 +1827,7 @@
       no_tracks_here: 'Aucune piste sur ce titre', refused_by_oppo: 'Refusé par l’OPPO', key_refused: 'Touche refusée',
       during_film: 'Disponible pendant la lecture du film', confirm_power_off: 'Éteindre l’OPPO ?', restart_oppo: 'Redémarrer l’OPPO', sound_lost_title: 'Le son part vers la TV', sound_lost_body: 'L’OPPO envoie le son du film sur HDMI 1 (la TV{0}) au lieu de l’ampli{1}. Débranchez l’OPPO 15 secondes, rebranchez-le et rallumez-le : c’est ce qui le ramène (un redémarrage depuis la télécommande peut ne pas suffire).', sound_lost_amp: ', qui reçoit : {0}', sound_lost_hide: 'Masquer', confirm_restart: 'Redémarrer l’OPPO ? La lecture s’arrête ; cela prend environ 30 secondes, comme un débranchement.', restart_failed: 'Échec du redémarrage', powering_on: 'Allumage de l’OPPO…',
       signed_in_as: 'Connecté : {0}',
-      trailer: 'Bande-annonce', trailer_n: 'Bande-annonce {0}', trailer_open: 'Ouvrir la bande-annonce', trailer_on_tv: 'Lire la bande-annonce sur la télé (OPPO)', trailer_local_only: 'La bande-annonce de ce film est un fichier : lis-la sur la télé.', close: 'Fermer', now_playing: 'Lecture en cours', room_title: 'Salle', src_title: 'Entrée de l’OPPO', src_now: 'En ce moment : {0}', src_standby: 'L’OPPO est en veille : allume-le pour changer d’entrée.', src_note: 'Sur une autre entrée que son lecteur, l’OPPO ne lit plus tes films : lancer un film le remet sur son lecteur.', src_out_title: 'Ce qui sort en ce moment', src_out_video: 'Image', src_out_audio: 'Son', src_out_none: 'Rien en lecture.', src_confirm: 'Le film en cours sera arrêté.', src_confirm_yes: 'Changer', cancel: 'Annuler', src_open: 'Entrée et sorties de l’OPPO', src_player: 'Lecteur interne', src_hdmi: 'HDMI', src_arc: 'ARC télé', src_optical: 'Optique', src_coax: 'Coaxiale', src_usb: 'USB DAC', src_bypass: 'HDMI direct', disc_short: 'Menu', popup_short: 'Pop-up', greet_morning: 'Bonjour', greet_afternoon: 'Bonjour', greet_evening: 'Bonsoir', from_start_short: 'Du début', no_menus_short: 'Sans menus', chapter_of: 'Chapitre {0} sur {1}', room: 'Salle', room_kind: 'OPPO · télé · ampli', oppo_home_short: 'Accueil OPPO', player_kind: 'Lecteur', amp_kind: 'Ampli', volume_word: 'Volume', output_oppo: 'Sortie OPPO ', home_tab: 'Accueil', library_tab: 'Bibliothèque', navigation: 'Navigation', back10: 'Reculer de 10 secondes', fwd30: 'Avancer de 30 secondes', info_aria: 'Informations de l’OPPO à l’écran', info_short: 'Infos', options_key: 'Options', time_left: 'reste {0}', resume_go: 'Reprendre', player_off: 'Éteint ou injoignable', player_ready: 'Prêt', open_remote_short: 'Télécommande',
+      trailer: 'Bande-annonce', trailer_n: 'Bande-annonce {0}', trailer_open: 'Ouvrir la bande-annonce', trailer_on_tv: 'Lire la bande-annonce sur la télé (OPPO)', trailer_local_only: 'La bande-annonce de ce film est un fichier : lis-la sur la télé.', close: 'Fermer', now_playing: 'Lecture en cours', room_title: 'Salle', src_title: 'Entrée de l’OPPO', src_now: 'En ce moment : {0}', src_standby: 'L’OPPO est en veille : allume-le pour changer d’entrée.', src_note: 'Sur une autre entrée que son lecteur, l’OPPO ne lit plus tes films : lancer un film le remet sur son lecteur.', src_out_title: 'Ce qui sort en ce moment', src_out_video: 'Image', src_out_audio: 'Son', src_out_none: 'Rien en lecture.', src_confirm: 'Le film en cours sera arrêté.', src_confirm_yes: 'Changer', cancel: 'Annuler', src_open: 'Entrée et sorties de l’OPPO', src_player: 'Lecteur interne', src_hdmi: 'HDMI', src_arc: 'ARC télé', src_optical: 'Optique', src_coax: 'Coaxiale', src_usb: 'USB DAC', src_bypass: 'HDMI direct', disc_short: 'Menu', popup_short: 'Pop-up', greet_morning: 'Bonjour', greet_afternoon: 'Bonjour', greet_evening: 'Bonsoir', from_start_short: 'Du début', no_menus_short: 'Sans menus', chapter_of: 'Chapitre {0} sur {1}', room: 'Salle', room_kind: 'OPPO · télé · ampli', oppo_home_short: 'Accueil OPPO', player_kind: 'Lecteur', amp_kind: 'Ampli', volume_word: 'Volume', output_oppo: 'Sortie OPPO ', home_tab: 'Accueil', library_tab: 'Bibliothèque', navigation: 'Navigation', back10: 'Reculer de 10 secondes', fwd30: 'Avancer de 30 secondes', info_aria: 'Informations de l’OPPO à l’écran', info_short: 'Infos', options_key: 'Options', pic_title: 'Image', pic_sub: 'réglages de l’OPPO', pic_intro: 'Profils d’image et HDR de l’OPPO.', pic_show: 'Lire les réglages', pic_set: 'Régler', pic_loading: 'Lecture des réglages de l’OPPO…', pic_failed: 'L’OPPO n’a pas donné ses réglages d’image.', pic_retry: 'Réessayer', pic_modes: 'Profil d’image', pic_mode_n: 'Mode {0}', pic_mode_applied: 'Profil Mode {0} appliqué', pic_hint: 'L’OPPO applique chaque changement tout de suite.', pic_brightness: 'Luminosité', pic_contrast: 'Contraste', pic_hue: 'Teinte', pic_saturation: 'Saturation', pic_sharpness: 'Netteté', pic_noise: 'Réduction de bruit', pic_off: 'Off', pic_less: 'Moins de {0}', pic_more: 'Plus de {0}', pic_reset: 'Remettre à zéro', pic_reset_done: 'Mode {0} remis à zéro', pic_refused: 'L’OPPO a refusé le réglage', pic_changed: '{0} : {1}',  time_left: 'reste {0}', resume_go: 'Reprendre', player_off: 'Éteint ou injoignable', player_ready: 'Prêt', open_remote_short: 'Télécommande',
       account_display: 'Compte et affichage', appearance: 'Apparence', ap_dark: 'Sombre', ap_light: 'Clair', ap_auto: 'Auto', ap_contrast: 'Contraste', ap_contrast_full: 'Contraste élevé',
       style: 'Style', style_hint: 'Cinéma : verre et pochette. Atelier : aéré, très arrondi. Console : mat, serré, façade d’ampli.', st_cinema: 'Cinéma', st_atelier: 'Atelier', st_console: 'Console',
       accent: 'Accent', ac_film: 'Suit le film', ac_amber: 'Ambre', ac_steel: 'Acier', ac_sage: 'Sauge', ac_coral: 'Corail',
@@ -3713,6 +3750,156 @@
     });
   });
   $('scrim').addEventListener('click', closeSheet);
+
+  // ------------------------------------------------------------ Image panel
+  // The OPPO's picture settings (Setup › Video): 3 picture modes with 6 adjustments each, and the HDR rows.
+  // Read once each time the panel opens (the player builds a file: about 4 s), then each change is sent at once;
+  // nothing is polled. Port 436 only: the IP-control link is not used.
+  var PIC_ADJ = [
+    { key: 'pic_brightness', min: -16, max: 16 }, { key: 'pic_contrast', min: -16, max: 16 },
+    { key: 'pic_hue', min: -16, max: 16 }, { key: 'pic_saturation', min: -16, max: 16 },
+    { key: 'pic_sharpness', min: 0, max: 16 }, { key: 'pic_noise', min: 0, max: 3, choices: true }
+  ];
+  var pic = null, picView = 0, picLoading = false, picQueue = Promise.resolve(), picTimers = {};
+  function picSigned(v, min) { return min < 0 && v > 0 ? '+' + v : String(v); }
+  function picSend(query, what) {
+    picQueue = picQueue.then(function () {
+      return remote('/Picture', query, 'POST').then(function (r) {
+        if (!r || !r.Ok) toast((r && r.Message) || t('pic_refused'));
+        else if (what) toast(what);
+      }).catch(onError);
+    });
+    return picQueue;
+  }
+  function picTile() {
+    var b = $('tt-pic');
+    if (b) b.textContent = pic ? t('pic_mode_n', pic.Mode + 1) : t('pic_set');
+  }
+  function picLoad() {
+    if (picLoading) return;
+    picLoading = true;
+    var box = $('pic-body');
+    box.textContent = '';
+    box.appendChild(el('div', { 'class': 'pic-wait', text: t('pic_loading') }));
+    remote('/Picture').then(function (r) {
+      picLoading = false;
+      if (!r || !r.Ok || !r.Picture) { picFail((r && r.Message) || t('pic_failed')); return; }
+      pic = r.Picture;
+      picView = pic.Mode;
+      picTile();
+      picDraw();
+    }).catch(function (e) { picLoading = false; picFail(t('pic_failed')); onError(e); });
+  }
+  function picFail(message) {
+    var box = $('pic-body');
+    box.textContent = '';
+    var again = el('button', { type: 'button', text: t('pic_retry') });
+    again.addEventListener('click', picLoad);
+    box.appendChild(el('div', { 'class': 'pic-wait' }, [el('span', { text: message }), again]));
+  }
+  function picDraw() {
+    var box = $('pic-body'), prof = pic.Profiles[picView].Values;
+    box.textContent = '';
+    var seg = el('div', { 'class': 'pic-seg', role: 'group', 'aria-label': t('pic_modes') });
+    pic.Profiles.forEach(function (p, i) {
+      var b = el('button', { type: 'button', 'aria-pressed': i === pic.Mode ? 'true' : 'false', text: t('pic_mode_n', i + 1) });
+      b.addEventListener('click', function () {
+        buzz();
+        pic.Mode = picView = i;
+        picTile();
+        picDraw();
+        picSend({ Kind: 'mode', Value: i }, t('pic_mode_applied', i + 1));
+      });
+      seg.appendChild(b);
+    });
+    box.appendChild(seg);
+    box.appendChild(el('p', { 'class': 'pic-hint', text: t('pic_hint') }));
+
+    PIC_ADJ.forEach(function (a, item) {
+      var id = 'pic-' + item, row = el('div', { 'class': 'pic-row' });
+      if (a.choices) {
+        row.appendChild(el('span', { 'class': 'pic-name', text: t(a.key) }));
+        row.appendChild(el('span'));
+        var opts = el('div', { 'class': 'pic-opts', role: 'group', 'aria-label': t(a.key) });
+        for (var v = a.min; v <= a.max; v++) (function (v) {
+          var b = el('button', { type: 'button', 'aria-pressed': prof[item] === v ? 'true' : 'false', text: v === 0 ? t('pic_off') : String(v) });
+          b.addEventListener('click', function () { picSet(item, v); picDraw(); });
+          opts.appendChild(b);
+        })(v);
+        row.appendChild(opts);
+      } else {
+        var out = el('output', { 'for': id, 'class': prof[item] === 0 ? 'zero' : '', text: picSigned(prof[item], a.min) });
+        var range = el('input', { type: 'range', id: id, min: a.min, max: a.max, step: 1, value: prof[item] });
+        var show = function () { out.textContent = picSigned(prof[item], a.min); out.className = prof[item] === 0 ? 'zero' : ''; range.value = prof[item]; };
+        var minus = el('button', { 'class': 'pic-step', type: 'button', 'aria-label': t('pic_less', t(a.key)), text: '−' });
+        var plus = el('button', { 'class': 'pic-step', type: 'button', 'aria-label': t('pic_more', t(a.key)), text: '+' });
+        minus.addEventListener('click', function () { if (prof[item] > a.min) { picSet(item, prof[item] - 1); show(); } });
+        plus.addEventListener('click', function () { if (prof[item] < a.max) { picSet(item, prof[item] + 1); show(); } });
+        // A drag sends its value once it rests for 250 ms, not every step on the way.
+        range.addEventListener('input', function () {
+          prof[item] = +range.value;
+          show();
+          clearTimeout(picTimers[item]);
+          var view = picView, value = prof[item];
+          picTimers[item] = setTimeout(function () { picSend({ Kind: 'adjust', Profile: view, Item: item, Value: value }); }, 250);
+        });
+        row.appendChild(el('label', { 'for': id, text: t(a.key) }));
+        row.appendChild(el('div', { 'class': 'pic-val' }, [minus, out, plus]));
+        row.appendChild(range);
+      }
+      box.appendChild(row);
+    });
+
+    if (pic.Hdr && pic.Hdr.length) {
+      var hdrOpen = $('pic-hdr') && $('pic-hdr').open;
+      var summary = pic.Hdr.filter(function (h) { return h.Key === 'hdr' || h.Key === 'luminance'; })
+        .map(function (h) { return h.Options[h.Value] || ''; }).join(' · ');
+      var det = el('details', { id: 'pic-hdr', open: hdrOpen ? true : null }, [el('summary', {}, [el('span', { text: 'HDR' }), el('small', { text: summary })])]);
+      pic.Hdr.forEach(function (h) {
+        var row = el('div', { 'class': 'pic-row' }, [el('span', { 'class': 'pic-name', text: h.Name }), el('span')]);
+        var opts = el('div', { 'class': 'pic-opts', role: 'group', 'aria-label': h.Name });
+        h.Options.forEach(function (o, i) {
+          var b = el('button', { type: 'button', 'aria-pressed': h.Value === i ? 'true' : 'false', disabled: h.Enabled ? null : true, text: o });
+          b.addEventListener('click', function () {
+            if (h.Value === i) return;
+            buzz();
+            h.Value = i;
+            picDraw();
+            picSend({ Kind: h.Key, Value: i }, t('pic_changed', h.Name, o));
+          });
+          opts.appendChild(b);
+        });
+        row.appendChild(opts);
+        det.appendChild(row);
+      });
+      box.appendChild(det);
+    }
+
+    var reset = el('button', { type: 'button', text: t('pic_reset') });
+    reset.addEventListener('click', function () {
+      buzz();
+      var view = picView;
+      PIC_ADJ.forEach(function (a, item) {
+        if (prof[item] !== 0) { prof[item] = 0; picSend({ Kind: 'adjust', Profile: view, Item: item, Value: 0 }); }
+      });
+      picQueue.then(function () { toast(t('pic_reset_done', view + 1)); });
+      picDraw();
+    });
+    var close = el('button', { 'class': 'primary', type: 'button', text: t('close') });
+    close.addEventListener('click', closeSheet);
+    box.appendChild(el('div', { 'class': 'pic-foot' }, [reset, close]));
+  }
+  function picSet(item, value) {
+    buzz();
+    pic.Profiles[picView].Values[item] = value;
+    clearTimeout(picTimers[item]);
+    picSend({ Kind: 'adjust', Profile: picView, Item: item, Value: value });
+  }
+  // Phone: the tile opens the sheet (the generic data-sheet handler) and reads the settings afresh.
+  // Wide screen: the panel is always shown, with a button to read them.
+  $('tt-pic-btn').addEventListener('click', picLoad);
+  $('pic-load').addEventListener('click', picLoad);
+  picTile();
   function drawTile(subtitles, list) {
     var sel = (list || []).filter(function (x) { return x.Selected; })[0];
     $(subtitles ? 'tt-subs' : 'tt-audio').textContent = sel ? oppoTrackLabel(sel, subtitles) : '—';

@@ -64,6 +64,12 @@ for BDMV folders" advice is gone. The README says the same, and the settings scr
 
 - Emby.Oppo 0.28.0-beta2, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
 
+**Picture** panel on the playback screen: the OPPO's own picture settings (Setup › Video), changed while the film plays.
+
+- A **Picture** tile next to Audio and Subtitles (the Info key becomes an icon) opens a panel with the three picture modes (Mode 1-3: choosing one applies it, like the PIC key of the OPPO remote) and the six adjustments of the mode shown: brightness, contrast, hue and saturation (−16 to +16), sharpness (0 to 16), noise reduction (Off, 1-3). **Reset to zero** puts the six back to 0. A folded **HDR** section holds HDR, target luminance, HDR to SDR mode and Dolby Vision processing, with the OPPO's own option names. On a wide screen the panel sits under the track lists, with a button to read the settings.
+- The plugin uses the interface the OPPO offers its phone app (port 436): `/getsetupmenu` and `/getsetupdbfile` to read the settings (the player writes a small SQLite file: reading takes about 4 s, each time the panel opens), `/setupsync` to change one (applied at once). Nothing is polled and IP control (port 23) is not used. New routes `GET /Oppo/Remote/Picture` and `POST /Oppo/Remote/Picture` (Kind = mode, adjust, hdr, luminance, sdr or dv).
+- Checked on a UDP-205: the settings read back match the player's Setup, and a brightness change was applied and read back. Not checked yet during playback.
+
 ## v0.28.0-beta1
 
 Pre-release. The plugin reads the player's model (`UDP-203` or `UDP-205`, from the player's HTTP API on port 436) and

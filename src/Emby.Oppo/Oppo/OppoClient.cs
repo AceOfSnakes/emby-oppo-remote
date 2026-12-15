@@ -151,6 +151,65 @@ namespace Emby.Oppo.Oppo
             }
         }
 
+        /// <summary>One setup-database build at a time: the player writes a single file (/tmp/setup_info.db).</summary>
+        private static readonly SemaphoreSlim SetupDbGate = new SemaphoreSlim(1, 1);
+
+        /// <summary>
+        /// The picture settings (picture modes, their adjustments, HDR), read from the setup database the player
+        /// builds for its phone app: /getsetupmenu, then /getsetupdbfile once it is written (a few seconds).
+        /// HTTP only: it does not hold the IP-control link. Null when the player does not answer or gives no file.
+        /// </summary>
+        public async Task<PictureState> GetPictureSettings(bool fr, CancellationToken ct)
+        {
+            await SetupDbGate.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                var r = await Call("getsetupmenu", null, TimeSpan.FromSeconds(10), ct).ConfigureAwait(false);
+                if (!Success(r)) { _logger.Info("OPPO: getsetupmenu refused ({0})", Reason(r)); return null; }
+                // The player answers at once and writes the file in its Setup thread: the previous file may still
+                // be there, so the first read waits for the new one.
+                await Task.Delay(3000, ct).ConfigureAwait(false);
+                for (int attempt = 0; ; attempt++)
+                {
+                    var state = PictureSettings.Parse(await Raw("getsetupdbfile", null, TimeSpan.FromSeconds(15), ct).ConfigureAwait(false), fr);
+                    if (state != null || attempt >= 3) return state;
+                    await Task.Delay(1500, ct).ConfigureAwait(false);
+                }
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                _logger.Info("OPPO: picture settings not read: {0}", ex.Message);
+                LoginIfRefused(ex);
+                return null;
+            }
+            finally { SetupDbGate.Release(); }
+        }
+
+        /// <summary>
+        /// Changes one Setup row as the phone app does (/setupsync): <paramref name="menu"/> the option list (or 0
+        /// for an adjustment), <paramref name="parent"/> and <paramref name="row"/> the row, <paramref name="value"/>
+        /// the option index or the number. The player applies it at once, closing its Setup menu if it is on screen.
+        /// </summary>
+        public async Task<bool> SetSetup(int menu, int parent, int row, int value, CancellationToken ct)
+        {
+            try
+            {
+                // Read raw: the answer repeats its key ({"success":true,"success":true,"msg":"setting done"}).
+                string body = Encoding.UTF8.GetString(await Raw("setupsync", new Dictionary<string, object>
+                {
+                    ["menu_id"] = menu, ["parent_id"] = parent, ["parent_index"] = row, ["value"] = value, ["connectId"] = ""
+                }, TimeSpan.FromSeconds(8), ct).ConfigureAwait(false));
+                _logger.Debug("OPPO setupsync {0:x}/{1:x}/{2} = {3} → {4}", menu, parent, row, value, body);
+                return body.Replace(" ", "").IndexOf("\"success\":true", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                _logger.Info("OPPO: setupsync {0:x}/{1:x}/{2} = {3} failed: {4}", menu, parent, row, value, ex.Message);
+                LoginIfRefused(ex);
+                return false;
+            }
+        }
+
         /// <summary>"2160p 23,976 i/s" (French) / "1080i 29.97 fps": the picture's height and frame rate.</summary>
         internal static string PictureLabel(int height, double fps, bool interlaced, bool fr)
         {
