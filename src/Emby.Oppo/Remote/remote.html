@@ -3775,12 +3775,14 @@
   ];
   var pic = null, picAuto = null, picNow = null, picView = 0, picLoading = false, picQueue = Promise.resolve(), picTimers = {};
   function picSigned(v, min) { return min < 0 && v > 0 ? '+' + v : String(v); }
+  // One setting at a time, and at least 600 ms apart: each one is written to the player's setup, and a quick
+  // series of them during playback has left the player stuck (Stop no longer answered).
   function picSend(query, what) {
     picQueue = picQueue.then(function () {
       return remote('/Picture', query, 'POST').then(function (r) {
         if (!r || !r.Ok) toast((r && r.Message) || t('pic_refused'));
         else if (what) toast(what);
-      }).catch(onError);
+      }).catch(onError).then(function () { return new Promise(function (ok) { setTimeout(ok, 600); }); });
     });
     return picQueue;
   }
@@ -3856,13 +3858,13 @@
         var plus = el('button', { 'class': 'pic-step', type: 'button', 'aria-label': t('pic_more', t(a.key)), text: '+' });
         minus.addEventListener('click', function () { if (prof[item] > a.min) { picSet(item, prof[item] - 1); show(); } });
         plus.addEventListener('click', function () { if (prof[item] < a.max) { picSet(item, prof[item] + 1); show(); } });
-        // A drag sends its value once it rests for 250 ms, not every step on the way.
+        // A drag sends its value once it rests for 700 ms, not every step on the way.
         range.addEventListener('input', function () {
           prof[item] = +range.value;
           show();
           clearTimeout(picTimers[item]);
           var view = picView, value = prof[item];
-          picTimers[item] = setTimeout(function () { picSend({ Kind: 'adjust', Profile: view, Item: item, Value: value }); }, 250);
+          picTimers[item] = setTimeout(function () { picSend({ Kind: 'adjust', Profile: view, Item: item, Value: value }); }, 700);
         });
         row.appendChild(el('label', { 'for': id, text: t(a.key) }));
         row.appendChild(el('div', { 'class': 'pic-val' }, [minus, out, plus]));
@@ -3916,11 +3918,13 @@
     box.appendChild(el('div', { 'class': 'pic-foot' }, [reset, close]));
     $('pic-box').scrollTop = scroll;
   }
+  // The − / + buttons send the value once they rest for 700 ms (several presses = one setting sent), like a drag.
   function picSet(item, value) {
     buzz();
     pic.Profiles[picView].Values[item] = value;
     clearTimeout(picTimers[item]);
-    picSend({ Kind: 'adjust', Profile: picView, Item: item, Value: value });
+    var view = picView;
+    picTimers[item] = setTimeout(function () { picSend({ Kind: 'adjust', Profile: view, Item: item, Value: value }); }, 700);
   }
   // Phone: the tile opens the sheet (the generic data-sheet handler) and reads the settings afresh.
   // Wide screen: the panel is always shown, with a button to read them.
