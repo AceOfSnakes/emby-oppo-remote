@@ -132,6 +132,11 @@ namespace Emby.Oppo
         /// </summary>
         public bool ResumeWithoutMenus { get; set; } = true;
 
+        /// <summary>
+        /// The settings page's update check also offers beta releases (GitHub pre-releases), not only stable ones. Off by default.
+        /// </summary>
+        public bool BetaUpdates { get; set; } = false;
+
         /// <summary>Port of the plugin's disc image server (must be free on the Emby server and reachable by the OPPO).</summary>
         public int DiscServerPort { get; set; } = 8099;
 

@@ -19,6 +19,8 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             deviceName: 'Name in the "Play on" menu:',
             startTimeout: 'Start timeout (seconds):',
             dlnaDiscImages: 'Play over DLNA: ISO files, Blu-ray and DVD folders, MKV (Dolby Vision: oppo-dv-mkv mod)',
+            betaUpdates: 'Also offer beta versions',
+            betaUpdatesHelp: 'Betas bring the new features first, and may still have bugs. Unticked, only stable versions are offered; a beta already installed then stays until the next stable version.',
             updates: 'Version and updates', installUpdate: 'Update', restartEmby: 'Restart Emby', releaseNotes: "What's new",
             updChecking: 'Looking for updates…', updInstalled: 'Installed: OPPO {0}, ISO Blu-ray {1}.',
             updAvailable: 'Version {0} is available.', updUpToDate: 'Up to date (latest release: {0}).', updInstalling: 'Downloading and installing…',
@@ -144,6 +146,8 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             deviceName: 'Nom dans le menu « Lire sur… » :',
             startTimeout: 'Délai de démarrage (secondes) :',
             dlnaDiscImages: 'Lire par DLNA : ISO, dossiers Blu-ray et DVD, MKV (Dolby Vision : mod oppo-dv-mkv)',
+            betaUpdates: 'Proposer aussi les versions bêta',
+            betaUpdatesHelp: "Les bêtas apportent les nouveautés en premier et peuvent encore avoir des défauts. Décoché, seules les versions stables sont proposées ; une bêta déjà installée reste alors jusqu'à la version stable suivante.",
             updates: 'Version et mises à jour', installUpdate: 'Mettre à jour', restartEmby: 'Redémarrer Emby', releaseNotes: 'Nouveautés',
             updChecking: 'Recherche de mises à jour…', updInstalled: 'Installé : OPPO {0}, ISO Blu-ray {1}.',
             updAvailable: 'La version {0} est disponible.', updUpToDate: 'À jour (dernière version publiée : {0}).', updInstalling: 'Téléchargement et installation…',
@@ -637,6 +641,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
                 config.DlnaDiscImages = view.querySelector('#radioDlna').checked;
                 config.ResumeWithoutMenus = view.querySelector('#chkResumeWithoutMenus').checked;
                 config.SshRestart = view.querySelector('#chkSshRestart').checked;
+                config.BetaUpdates = view.querySelector('#chkBetaUpdates').checked;
                 config.SshPassword = view.querySelector('#txtSshPassword').value;
                 config.DiscServerPort = parseInt(view.querySelector('#txtDiscServerPort').value, 10) || 8099;
                 config.WebhookUrl = view.querySelector('#txtWebhookUrl').value.trim();
@@ -753,23 +758,33 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             else if (info.Latest) lines.push(fmt(t('updUpToDate'), info.Latest));
             else if (info.Message) lines.push(info.Message);
             box.textContent = lines.join(' ');
+            latestUpdate = info.Latest || '';
+            view.querySelector('#chkBetaUpdates').checked = !!info.Beta;
             view.querySelector('.btnInstallUpdate').hidden = !info.Available || !!info.Installed;
             view.querySelector('.btnRestartEmby').hidden = !info.Installed;
             var link = view.querySelector('.lnkRelease');
             link.hidden = !info.ReleaseUrl;
             if (info.ReleaseUrl) link.href = info.ReleaseUrl;
         }
+        var latestUpdate = '';
         function checkUpdate() {
             view.querySelector('.txtUpdate').textContent = t('updChecking');
             ApiClient.getJSON(ApiClient.getUrl('Oppo/Update')).then(function (info) { showUpdate(info); }, function () { view.querySelector('.txtUpdate').textContent = ''; });
         }
         view.querySelector('.btnInstallUpdate').addEventListener('click', function () {
-            var latest = (view.querySelector('.txtUpdate').textContent.match(/\d+\.\d+\.\d+(?=[^\d]*$)/) || [''])[0];
-            if (!window.confirm(fmt(t('updConfirm'), latest))) return;
+            if (!window.confirm(fmt(t('updConfirm'), latestUpdate))) return;
             view.querySelector('.txtUpdate').textContent = t('updInstalling');
             this.hidden = true;
             ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Oppo/Update'), dataType: 'json' })
                 .then(function (info) { showUpdate(info, info.Message); }, function () { checkUpdate(); });
+        });
+        // Saved at once (only this setting), then the check runs again with it.
+        view.querySelector('#chkBetaUpdates').addEventListener('change', function () {
+            var beta = this.checked;
+            ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                config.BetaUpdates = beta;
+                return ApiClient.updatePluginConfiguration(pluginId, config);
+            }).then(checkUpdate, checkUpdate);
         });
         view.querySelector('.btnRestartEmby').addEventListener('click', function () {
             this.hidden = true;
