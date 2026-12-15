@@ -137,6 +137,15 @@ namespace Emby.Oppo
         /// </summary>
         public bool BetaUpdates { get; set; } = false;
 
+        /// <summary>
+        /// Picture mode applied when a film starts, by its kind of picture (web remote, Room page): the OPPO's Mode 1-3
+        /// (0-2), or -1 to leave it as it is. Off by default. Defaults: Dolby Vision → Mode 1, HDR → Mode 2, the rest → Mode 3.
+        /// </summary>
+        public bool AutoPicture { get; set; } = false;
+        public int AutoPictureDv { get; set; } = 0;
+        public int AutoPictureHdr { get; set; } = 1;
+        public int AutoPictureSdr { get; set; } = 2;
+
         /// <summary>Port of the plugin's disc image server (must be free on the Emby server and reachable by the OPPO).</summary>
         public int DiscServerPort { get; set; } = 8099;
 

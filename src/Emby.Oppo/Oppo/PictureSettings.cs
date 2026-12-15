@@ -88,6 +88,32 @@ namespace Emby.Oppo.Oppo
             return state;
         }
 
+        /// <summary>
+        /// Kind of picture of a film for the automatic picture mode: "dv" (Dolby Vision), "hdr" (HDR10, HDR10+, HLG)
+        /// or "sdr" (everything else: 1080p, DVD, the rare 4K SDR), from Emby's first video stream; null without one.
+        /// </summary>
+        public static string Kind(IEnumerable<MediaBrowser.Model.Entities.MediaStream> streams)
+        {
+            var video = streams?.FirstOrDefault(s => s.Type == MediaBrowser.Model.Entities.MediaStreamType.Video && !s.IsExternal);
+            if (video == null) return null;
+            switch (video.ExtendedVideoType)
+            {
+                case MediaBrowser.Model.Entities.ExtendedVideoTypes.DolbyVision: return "dv";
+                case MediaBrowser.Model.Entities.ExtendedVideoTypes.Hdr10:
+                case MediaBrowser.Model.Entities.ExtendedVideoTypes.Hdr10Plus:
+                case MediaBrowser.Model.Entities.ExtendedVideoTypes.HyperLogGamma: return "hdr";
+                default: return "sdr";
+            }
+        }
+
+        /// <summary>The picture mode (0-2) set for a kind of picture, or -1 (off, unknown kind, or "leave it").</summary>
+        public static int AutoMode(PluginConfiguration config, string kind)
+        {
+            if (config == null || !config.AutoPicture) return -1;
+            int mode = kind == "dv" ? config.AutoPictureDv : kind == "hdr" ? config.AutoPictureHdr : kind == "sdr" ? config.AutoPictureSdr : -1;
+            return mode >= 0 && mode < Profiles ? mode : -1;
+        }
+
         private static long Num(object v) => v is long l ? l : v is double d ? (long)d : 0;
         private static double Dbl(object v) => v is double d ? d : v is long l ? l : 0;
     }

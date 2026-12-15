@@ -354,7 +354,7 @@ namespace Emby.Oppo
                 // (a long title playing), not during menus or trailers.
                 // Capped at 1 h: a wrong duration in Emby (e.g. 25 h) must not prevent recognising the movie.
                 long minimumMovieTicks = Math.Max(TimeSpan.FromMinutes(20).Ticks, Math.Min((part.RunTimeTicks ?? 0) / 2, TimeSpan.FromHours(1).Ticks));
-                bool movieStarted = false, tracksApplied = false;
+                bool movieStarted = false, tracksApplied = false, pictureApplied = false;
                 if (_isMain) SoundWatch.Reset();
                 long lastPos = 0, lastDur = 0;
                 int outside = 0, tick = 0;
@@ -396,6 +396,13 @@ namespace Emby.Oppo
                         tracksApplied = true;
                         _logger.Info("OPPO: main title playing{0} ({1}), applying tracks", label, status.Duration);
                         await ApplyTracks(oppo, part, partCt).ConfigureAwait(false);
+                        // Automatic picture mode (Room page): once per disc/file, after the tracks. Not again when the
+                        // disc comes back to its title, so a mode changed by hand during the film is kept.
+                        if (!pictureApplied)
+                        {
+                            pictureApplied = true;
+                            await ApplyPictureMode(oppo, part, partCt).ConfigureAwait(false);
+                        }
                         if (index == _startPart && !movieStarted && _startInner > TimeSpan.TicksPerMinute)
                             await oppo.Seek(TimeSpan.FromTicks(_startInner), partCt).ConfigureAwait(false);
                         movieStarted = true;
@@ -759,6 +766,28 @@ namespace Emby.Oppo
         /// Converts Emby indexes into positions in the OPPO menus. For an ISO analysed by the
         /// ISO Blu-ray plugin, Emby's track order follows the disc's.
         /// </summary>
+        /// <summary>
+        /// Sets the OPPO's picture mode chosen for this film's kind of picture (Dolby Vision, HDR or the rest) when the
+        /// automatic picture mode is on. One HTTP request (port 436, as the web remote's Picture panel); never fatal.
+        /// </summary>
+        private async Task ApplyPictureMode(OppoClient oppo, BaseItem item, CancellationToken ct)
+        {
+            try
+            {
+                var config = Plugin.Instance.Configuration;
+                if (!config.AutoPicture) return;
+                string kind = PictureSettings.Kind(_itemRepository.GetMediaStreams(new MediaStreamQuery { ItemId = item.InternalId }, ct));
+                int mode = PictureSettings.AutoMode(config, kind);
+                if (mode < 0) { _logger.Info("OPPO: automatic picture mode: {0} film, mode left as it is", kind ?? "unknown"); return; }
+                bool ok = await oppo.SetSetup(PictureSettings.ModeList, PictureSettings.ModeParent, 0, mode, ct).ConfigureAwait(false);
+                _logger.Info("OPPO: automatic picture mode: {0} film → Mode {1}: {2}", kind, mode + 1, ok ? "OK" : "refused");
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                _logger.Info("OPPO: automatic picture mode not applied: {0}", ex.Message);
+            }
+        }
+
         private async Task ApplyTracks(OppoClient oppo, BaseItem item, CancellationToken ct)
         {
             try

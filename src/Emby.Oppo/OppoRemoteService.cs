@@ -220,6 +220,31 @@ namespace Emby.Oppo
         public bool Ok { get; set; }
         public string Message { get; set; }
         public PictureState Picture { get; set; }
+        public PictureAutoResult Auto { get; set; }
+        /// <summary>Kind of picture of the film playing on the main player: dv, hdr, sdr, or null.</summary>
+        public string NowKind { get; set; }
+    }
+
+    [Route("/Oppo/Remote/PictureAuto", "GET", Summary = "Automatic picture mode: on/off and the mode (0-2, -1 = leave it) for Dolby Vision, HDR and the other films")]
+    public sealed class RemotePictureAuto : IReturn<PictureAutoResult>
+    {
+    }
+
+    [Route("/Oppo/Remote/PictureAuto", "POST", Summary = "Saves the automatic picture mode (Room page)")]
+    public sealed class RemotePictureAutoSet : IReturn<PictureAutoResult>
+    {
+        public bool Enabled { get; set; }
+        public int Dv { get; set; }
+        public int Hdr { get; set; }
+        public int Sdr { get; set; }
+    }
+
+    public sealed class PictureAutoResult
+    {
+        public bool Enabled { get; set; }
+        public int Dv { get; set; }
+        public int Hdr { get; set; }
+        public int Sdr { get; set; }
     }
 
     [Route("/Oppo/Remote/Seek", "POST", Summary = "Seeks to a time in the current title")]
@@ -993,10 +1018,37 @@ namespace Emby.Oppo
             using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
             {
                 var picture = await Oppo.GetPictureSettings(Fr, cts.Token).ConfigureAwait(false);
-                return picture == null
-                    ? new PictureResult { Message = L10n.T(Fr, "The OPPO did not give its picture settings (off or out of reach?)", "L'OPPO n'a pas donné ses réglages d'image (éteint ou injoignable ?)") }
-                    : new PictureResult { Ok = true, Picture = picture };
+                if (picture == null)
+                    return new PictureResult { Message = L10n.T(Fr, "The OPPO did not give its picture settings (off or out of reach?)", "L'OPPO n'a pas donné ses réglages d'image (éteint ou injoignable ?)") };
+                string kind = null;
+                var session = _sessionManager.Sessions.FirstOrDefault(s =>
+                    string.Equals(s.Client, "OPPO", StringComparison.Ordinal) && s.SessionControllers.OfType<OppoSessionController>().Any(c => c.IsMain));
+                if (long.TryParse(session?.NowPlayingItem?.Id, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id))
+                    kind = PictureSettings.Kind(_itemRepository.GetMediaStreams(new MediaStreamQuery { ItemId = id }, CancellationToken.None));
+                return new PictureResult { Ok = true, Picture = picture, Auto = AutoSettings(), NowKind = kind };
             }
+        }
+
+        private static PictureAutoResult AutoSettings()
+        {
+            var c = Plugin.Instance.Configuration;
+            return new PictureAutoResult { Enabled = c.AutoPicture, Dv = c.AutoPictureDv, Hdr = c.AutoPictureHdr, Sdr = c.AutoPictureSdr };
+        }
+
+        public object Get(RemotePictureAuto request) => AutoSettings();
+
+        public object Post(RemotePictureAutoSet request)
+        {
+            int Mode(int v) => v >= -1 && v < PictureSettings.Profiles ? v : -1;
+            var c = Plugin.Instance.Configuration;
+            c.AutoPicture = request.Enabled;
+            c.AutoPictureDv = Mode(request.Dv);
+            c.AutoPictureHdr = Mode(request.Hdr);
+            c.AutoPictureSdr = Mode(request.Sdr);
+            Plugin.Instance.SaveConfiguration();
+            _logger.Info("OPPO: automatic picture mode {0} (Dolby Vision {1}, HDR {2}, other {3})",
+                c.AutoPicture ? "on" : "off", c.AutoPictureDv + 1, c.AutoPictureHdr + 1, c.AutoPictureSdr + 1);
+            return AutoSettings();
         }
 
         public async Task<object> Post(RemotePictureSet request)
