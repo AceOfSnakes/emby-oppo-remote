@@ -63,7 +63,13 @@ First check how Emby is installed: if **Emby Server** is listed in **Package Cen
 3. Optional step: an Emby API key (*Dashboard → Advanced → API Keys → New Api Key*) and Emby's HTTP port (8096), so that the package restarts Emby by itself. Left empty, restart Emby yourself (**Package Center → Emby Server → Stop**, then **Run**).
 4. Run *Dashboard → Scheduled tasks → "Blu-ray: tracks and runtimes"* once (see [Scheduled tasks](#scheduled-tasks)).
 
-Later stable updates are done from the plugin's page, as with any install (see [Updating](#updating)): Package Center keeps showing the version of the package you installed, which does not matter. A newer `.spk` can also be installed over it the same way (the API key is kept); that is also how to install a beta. **Uninstall** in Package Center removes both plugins and restarts Emby.
+**Updates from Package Center** (suggested and set up by AceOfSnakes): add this project as a package source, and Package Center offers each new stable version like any other package.
+
+1. **Package Center → Settings → Package Sources → Add**: name `Emby OPPO`, location `https://run51.github.io/emby-oppo-remote/index.json`.
+2. The package is not signed by Synology: in **Package Center → Settings → General → Trust Level**, choose **Any publisher** if Package Center does not show it.
+3. New stable versions then appear under **Package Center → Installed** (betas are not published there: install them by hand).
+
+Without the package source, later stable updates are done from the plugin's page, as with any install (see [Updating](#updating)): Package Center keeps showing the version of the package you installed, which does not matter. A newer `.spk` can also be installed over it the same way (the API key is kept); that is also how to install a beta. **Uninstall** in Package Center removes both plugins and restarts Emby.
 
 **Emby in Container Manager (Docker):**
 
