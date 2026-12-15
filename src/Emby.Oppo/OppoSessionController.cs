@@ -609,9 +609,11 @@ namespace Emby.Oppo
                 }
                 if (DateTime.UtcNow - started > TimeSpan.FromSeconds(6) && DiscServer.RequestCount(url) == 0) break;
             }
-            _rendererDeaf = DiscServer.RequestCount(url) == 0;
-            _logger.Info("OPPO: the main movie disc did not start (state \"{0}\", {1} requests), playing the disc{2}", state, DiscServer.RequestCount(url),
-                _rendererDeaf ? " from the share: the player's DLNA renderer took the link but fetched nothing (unplug the player for 30 s if this persists)" : "");
+            // Not a deaf renderer: the reduced disc can get no request at all while the whole disc plays over DLNA
+            // (UDP-205, patch 1.6, 2026-12-15: "Contre-enquête" ISO, 0 requests for the reduced disc, then the ISO
+            // started over DLNA in 1 s). The disc is played over DLNA next, the share only if that fails too (the
+            // player refuses some ISO files from the share).
+            _logger.Info("OPPO: the main movie disc did not start (state \"{0}\", {1} requests), playing the whole disc", state, DiscServer.RequestCount(url));
             return false;
         }
 

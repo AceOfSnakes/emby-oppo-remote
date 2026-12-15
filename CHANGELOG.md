@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.28.1
+
+Fix release.
+
+- **Resuming a Blu-ray without its menus could leave the player on its home menu.** When the disc reduced to its main
+  movie got no request from the player, the plugin took it for a deaf DLNA renderer and went straight to the network
+  share, which the player refuses for some ISO files: nothing played. It now plays the whole disc over DLNA first, then
+  the share only if that fails too.
+- Emby.Oppo 0.28.1, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
 ## v0.28.0
 
 Stable release: everything since v0.27.1 (betas 0.28.0-beta1 to 0.28.0-beta3), plus beta updates in the settings page
