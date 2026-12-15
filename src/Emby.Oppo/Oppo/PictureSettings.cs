@@ -23,6 +23,18 @@ namespace Emby.Oppo.Oppo
         public const int ModeList = 0x1f9, ModeParent = 0x1f7, FirstProfileMenu = 0x1fc, Profiles = 3, Items = 6;
         public const int HdrParent = 0xf1;
 
+        /// <summary>Row of noise reduction in a profile: never changed during playback (it freezes the player).</summary>
+        public const int NoiseReductionItem = 5;
+
+        /// <summary>A playback state (#QPL) in which a film is open: playing, paused, searching, loading or in a disc menu.</summary>
+        public static bool IsPlaying(string state)
+        {
+            if (string.IsNullOrEmpty(state)) return false;
+            string[] busy = { "PLAY", "PAUSE", "FFWD", "FREV", "SFWD", "SREV", "STEP", "LOADING", "DISC MENU" };
+            foreach (var b in busy) if (state.StartsWith(b, System.StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
         /// <summary>Adjustment rows of a picture mode: key for the page, firmware row, range.</summary>
         public static readonly (string Key, int Min, int Max)[] Adjustments =
         {

@@ -1066,6 +1066,21 @@ namespace Emby.Oppo
                 var range = PictureSettings.Adjustments[request.Item];
                 if (value < range.Min || value > range.Max) return Refused();
                 (menu, parent, row) = (0, PictureSettings.FirstProfileMenu + request.Profile, request.Item);
+                // Noise reduction changed during playback freezes the UDP-205 (2026-12-15, twice: the picture stops,
+                // Stop no longer answers, only unplugging helps). It is changed only when nothing plays.
+                if (request.Item == PictureSettings.NoiseReductionItem)
+                {
+                    string state;
+                    using (var q = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
+                        state = await Oppo.QueryPlayback(q.Token).ConfigureAwait(false);
+                    if (PictureSettings.IsPlaying(state))
+                    {
+                        _logger.Info("OPPO: web remote, noise reduction not changed during playback (state \"{0}\")", state);
+                        return new RemoteActionResult { Message = L10n.T(Fr,
+                            "Noise reduction can be changed only when nothing plays: during a film it freezes the OPPO.",
+                            "La réduction de bruit ne se change qu'à l'arrêt : pendant un film, elle bloque l'OPPO.") };
+                    }
+                }
             }
             else
             {
