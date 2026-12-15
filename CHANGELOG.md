@@ -5,8 +5,9 @@
 Stable release: everything since v0.27.1 (betas 0.28.0-beta1 to 0.28.0-beta3), plus beta updates in the settings page
 and Package Center updates on Synology.
 
-**Coming from 0.28.0-beta1, beta2 or beta3:** those versions compare only "0.28.0" and do not offer this release.
-Install it by hand (copy both DLLs, or the `.spk` on Synology), once; later updates are offered again.
+**Coming from 0.28.0-beta1, beta2 or beta3:** the settings page's **Update** of those versions compares only "0.28.0"
+and does not offer this release. Install it by hand once (copy both DLLs; on Synology, Package Center offers the `.spk`
+with the new package source, or use Manual Install); later updates are offered again.
 
 - **New look for the web remote** (beta3): glass panels, Onest font, five tabs on a phone (Home, Library, Search,
   Remote, Room) in a floating bottom bar with the mini player above it, and on a wide screen a side panel with the remote
