@@ -58,3 +58,38 @@ jobs:
           # a tag with a suffix (v0.25.0-beta5) is a pre-release: not "latest", so the plugin's Update does not offer it
           prerelease: ${{ contains(github.ref_name, '-') }}
           artifacts: "dist/Emby.Oppo.dll,dist/Emby.IsoBluray.dll,dist/OPPO.apk,dist/OPPO-Home.apk,dist/EmbyOppoIntegration-*.spk"
+
+      # Synology Package Center source (contributed by AceOfSnakes, issue #5): index.json on GitHub Pages describes the
+      # latest stable .spk, so a DSM with the source https://run51.github.io/emby-oppo-remote/index.json offers the update.
+      # Stable releases only: a beta never reaches Package Center.
+      - name: Generate the Package Center index.json
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/v}"
+          mkdir -p gh-pages
+          cp package/PACKAGE_ICON.PNG package/PACKAGE_ICON_256.PNG gh-pages/
+          SPK_FILE=$(ls dist/EmbyOppoIntegration-*.spk | head -n 1)
+          INFO_VER=$(tar -xOf "$SPK_FILE" INFO | awk -F'=' '/^version=/ {gsub(/["\r]/, "", $2); print $2; exit}')
+          PAGES="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          jq -n \
+            --arg ver "$INFO_VER" \
+            --arg link "https://github.com/${{ github.repository }}/releases/download/v${VERSION}/$(basename "$SPK_FILE")" \
+            --arg md5 "$(md5sum "$SPK_FILE" | awk '{print $1}')" \
+            --argjson size "$(stat -c%s "$SPK_FILE")" \
+            --arg changelog "$(grep -v '<img ' notes.md)" \
+            --arg t72 "$PAGES/PACKAGE_ICON.PNG" \
+            --arg t256 "$PAGES/PACKAGE_ICON_256.PNG" \
+            '{ packages: [ {
+                package: "EmbyOppoIntegration", version: $ver, dname: "Emby Oppo integration",
+                desc: "Installs the custom Oppo plugin into Emby Server.",
+                link: $link, md5: $md5, size: $size, maintainer: "Ace Of Snakes, run51",
+                changelog: $changelog, silent_upgrade: true, deppkgs: "EmbyServer", conflictpkgs: null,
+                thumbnail: [$t72, $t256] } ] }' > gh-pages/index.json
+          cat gh-pages/index.json
+
+      - name: Publish index.json on GitHub Pages
+        if: ${{ !contains(github.ref_name, '-') }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./gh-pages
