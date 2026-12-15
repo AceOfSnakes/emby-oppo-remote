@@ -4,6 +4,8 @@ Two Emby Server plugins and an Android app to play your library on an **OPPO UDP
 
 Written from scratch using the OPPO's public IP control protocol and Emby's public plugin API. No third-party code is included.
 
+**New in 0.28: a new look for the web remote** (glass panels, five tabs on a phone, format labels, appearance settings), **beta updates** on request in the settings page, and **updates from Package Center** on Synology (see [On a Synology NAS](#on-a-synology-nas)).
+
 **New in 0.27: vidinfo installed by the plugin.** On a jailbroken UDP-203 or UDP-205 (203 not tested yet), *Player → Player information (vidinfo)* installs it (over SSH, or with a USB stick when the player has no SSH) and keeps it up to date (see [vidinfo](#jailbreak-vidinfo)).
 
 **New in 0.26.1: a Synology package.** With Emby Server from Package Center, `EmbyOppoIntegration-<version>.spk` installs both plugins through **Package Center → Manual Install** (see [On a Synology NAS](#on-a-synology-nas)).
@@ -134,7 +136,7 @@ Then, from any Emby app: **Play on… → OPPO**.
 
 ### Updating
 
-The plugin's settings page (*Dashboard → Plugins → OPPO*) shows the installed versions and the latest release. **Update** downloads both plugins from GitHub, checks them and replaces the installed files (the previous ones are kept in Emby's cache folder); **Restart Emby** then applies them. Administrators only. Versions older than 0.20.0 are updated once by hand.
+The plugin's settings page (*Dashboard → Plugins → OPPO*) shows the installed versions and the latest release. **Update** downloads both plugins from GitHub, checks them and replaces the installed files (the previous ones are kept in Emby's cache folder); **Restart Emby** then applies them. Administrators only. Versions older than 0.20.0 are updated once by hand, and so are 0.28.0-beta1 to beta3 to reach 0.28.0. **Also offer beta versions** (off by default) adds beta releases to the check; unticked, only stable releases are offered.
 
 ### Jailbreak: restart the player from the remote
 
@@ -244,4 +246,4 @@ MIT. See [LICENSE](LICENSE).
 
 1. Bump `<Version>` in the csproj files and add a `## vX.Y.Z` section to `CHANGELOG.md`.
 2. If the Android app changed: `bash android/build.sh && cp android/build/oppo.apk android/build/oppo-home.apk src/Emby.Oppo/Remote/` (signed with the private key) and commit both APKs.
-3. `git tag vX.Y.Z && git push origin vX.Y.Z`. GitHub Actions builds the plugins and publishes the release. A tag with a suffix (`v0.25.0-beta5`) is published as a pre-release, which the plugin's **Update** does not offer.
+3. `git tag vX.Y.Z && git push origin vX.Y.Z`. GitHub Actions builds the plugins and publishes the release. A tag with a suffix (`v0.25.0-beta5`) is published as a pre-release, which the plugin's **Update** offers only with **Also offer beta versions** ticked, and which Package Center never gets.

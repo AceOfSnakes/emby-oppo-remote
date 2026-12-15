@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.28.0
+
+Stable release: everything since v0.27.1 (betas 0.28.0-beta1 to 0.28.0-beta3), plus beta updates in the settings page
+and Package Center updates on Synology.
+
+**Coming from 0.28.0-beta1, beta2 or beta3:** those versions compare only "0.28.0" and do not offer this release.
+Install it by hand (copy both DLLs, or the `.spk` on Synology), once; later updates are offered again.
+
+- **New look for the web remote** (beta3): glass panels, Onest font, five tabs on a phone (Home, Library, Search,
+  Remote, Room) in a floating bottom bar with the mini player above it, and on a wide screen a side panel with the remote
+  docked on the right. The accent follows the film and is used only for progress, the current chapter, the selection and
+  the main action. Format labels share one system everywhere (Dolby Vision violet, HDR10 / HDR10+ / HLG amber, Atmos and
+  DTS:X teal). The playback screen reads out the OPPO and the amplifier on one dark display, with **+** / **−** volume
+  buttons. Room › **Account and display** holds **Appearance** (Dark, Light, Auto, High contrast), **Style** (Cinema,
+  Studio, Console) and **Accent**, stored on the device. The page is served by the plugin, so the browser and both
+  Android apps change together.
+- **Also offer beta versions** (settings page, **Version and updates**, off by default). Ticked, the update check also
+  offers beta releases: the newest of the recent releases by version. Unticked, only stable releases are offered; a beta
+  already installed stays until the next stable release. The box is saved as soon as it is ticked (`BetaUpdates`).
+- **Versions compare with their beta suffix.** The page shows the installed version in full (0.28.0-beta3, not 0.28.0),
+  and a beta is older than its release, so an installed beta is offered the stable release of the same number.
+- **Updates from Package Center** on Synology (suggested and set up by AceOfSnakes, issue #5): each stable release
+  publishes `index.json` on GitHub Pages; with the package source `https://run51.github.io/emby-oppo-remote/index.json`,
+  Package Center offers the new `.spk` like any other package (betas are not published there). Its release notes are
+  shown as plain text. See the README's Synology section.
+- **Player model** (beta1): the plugin reads `UDP-203` or `UDP-205` from the player and shows it on the settings page;
+  the vidinfo section is no longer "UDP-205 only". **The UDP-203 is not tested yet on a real player**, and the player
+  patch the plugin installs is still the UDP-205 one, so installing it on a 203 may be refused for now.
+- **Play over DLNA is the recommended way** with the player patch 1.6.0 or later (beta2), the network share (NFS, or SMB 1
+  with Windows) is the fallback; settings page, README and screenshots updated.
+- Emby.Oppo 0.28.0, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
 ## v0.28.0-beta3
 
 Pre-release. New look for the web remote (the page served by the plugin, so the browser and both Android apps change together; the apps themselves are unchanged).
