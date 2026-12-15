@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Package Center changelog (index.json) from a CHANGELOG section: plain text, <br> between lines, "• " bullets,
+# Package Center changelog (index.json) from a CHANGELOG section: plain text, one line per paragraph or bullet, "• " bullets,
 # no Markdown marks, no manual install line; ends with the link to the full release notes. Suggested by AceOfSnakes (issue #5).
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
@@ -21,8 +21,15 @@ def plain(s):
     s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
     s = re.sub(r"(\*\*|__|`)", "", s)
     s = re.sub(r"(?<![\w*])\*([^*]+)\*(?!\w)", r"\1", s)
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-out = "<br>".join(plain(" ".join(b)) for b in blocks)
+    return s
+# Package Center strips HTML tags (<br> vanished, lines ran together): a newline, with a space before it so that the
+# blocks stay apart even where newlines are collapsed, and a blank line before each paragraph.
+out = ""
+for b in blocks:
+    line = plain(" ".join(b))
+    if out:
+        out += " \n" if line.startswith("• ") else " \n\n"
+    out += line
 if len(sys.argv) > 2:
-    out += "<br><br>Full release notes: " + sys.argv[2]
+    out += " \n\nFull release notes: " + sys.argv[2]
 print(out)
