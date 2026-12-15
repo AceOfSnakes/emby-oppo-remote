@@ -641,7 +641,6 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
                 config.DlnaDiscImages = view.querySelector('#radioDlna').checked;
                 config.ResumeWithoutMenus = view.querySelector('#chkResumeWithoutMenus').checked;
                 config.SshRestart = view.querySelector('#chkSshRestart').checked;
-                config.BetaUpdates = view.querySelector('#chkBetaUpdates').checked;
                 config.SshPassword = view.querySelector('#txtSshPassword').value;
                 config.DiscServerPort = parseInt(view.querySelector('#txtDiscServerPort').value, 10) || 8099;
                 config.WebhookUrl = view.querySelector('#txtWebhookUrl').value.trim();
@@ -759,7 +758,6 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             else if (info.Message) lines.push(info.Message);
             box.textContent = lines.join(' ');
             latestUpdate = info.Latest || '';
-            view.querySelector('#chkBetaUpdates').checked = !!info.Beta;
             view.querySelector('.btnInstallUpdate').hidden = !info.Available || !!info.Installed;
             view.querySelector('.btnRestartEmby').hidden = !info.Installed;
             var link = view.querySelector('.lnkRelease');
@@ -778,7 +776,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Oppo/Update'), dataType: 'json' })
                 .then(function (info) { showUpdate(info, info.Message); }, function () { checkUpdate(); });
         });
-        // Saved at once (only this setting), then the check runs again with it.
+        // Saved at once (only this setting; Save leaves it alone), then the check runs again with it.
         view.querySelector('#chkBetaUpdates').addEventListener('change', function () {
             var beta = this.checked;
             ApiClient.getPluginConfiguration(pluginId).then(function (config) {
@@ -813,6 +811,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
                 applyMode();
                 view.querySelector('#chkResumeWithoutMenus').checked = config.ResumeWithoutMenus !== false;
                 view.querySelector('#chkSshRestart').checked = !!config.SshRestart;
+                view.querySelector('#chkBetaUpdates').checked = !!config.BetaUpdates;
                 view.querySelector('#txtSshPassword').value = config.SshPassword == null ? 'oppo' : config.SshPassword;
                 view.querySelector('#txtDiscServerPort').value = config.DiscServerPort || 8099;
                 view.querySelector('#txtWebhookUrl').value = config.WebhookUrl || '';

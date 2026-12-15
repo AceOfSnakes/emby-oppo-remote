@@ -47,7 +47,8 @@ namespace Emby.Oppo
     {
         private const string Repository = "run51/emby-oppo-remote";
         private static readonly string[] Assets = { "Emby.Oppo.dll", "Emby.IsoBluray.dll" };
-        private static (DateTime At, bool Beta, GithubRelease Release) _cache;
+        private sealed class Cached { public DateTime At; public bool Beta; public GithubRelease Release; }
+        private static volatile Cached _cache;
 
         private readonly IJsonSerializer _json;
         private readonly ILogger _logger;
@@ -182,7 +183,8 @@ namespace Emby.Oppo
         private async Task<GithubRelease> Latest(bool fresh)
         {
             bool beta = Plugin.Instance?.Configuration?.BetaUpdates == true;
-            if (!fresh && _cache.Release != null && _cache.Beta == beta && DateTime.UtcNow - _cache.At < TimeSpan.FromMinutes(30)) return _cache.Release;
+            var cached = _cache;
+            if (!fresh && cached != null && cached.Release != null && cached.Beta == beta && DateTime.UtcNow - cached.At < TimeSpan.FromMinutes(30)) return cached.Release;
             GithubRelease release;
             if (beta)
             {
@@ -196,7 +198,7 @@ namespace Emby.Oppo
             {
                 release = await Fetch<GithubRelease>("/releases/latest").ConfigureAwait(false);
             }
-            _cache = (DateTime.UtcNow, beta, release);
+            _cache = new Cached { At = DateTime.UtcNow, Beta = beta, Release = release };
             return release;
         }
 
