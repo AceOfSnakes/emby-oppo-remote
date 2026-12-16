@@ -10,7 +10,7 @@
     <Nullable>disable</Nullable>
     <RootNamespace>Emby.Oppo</RootNamespace>
     <AssemblyName>Emby.Oppo</AssemblyName>
-    <Version>0.29.0-beta1</Version>
+    <Version>0.29.0-beta2</Version>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
@@ -28,6 +28,10 @@
     <EmbeddedResource Include="$(PkgSshNet_Security_Cryptography)\lib\netstandard2.0\SshNet.Security.Cryptography.dll" LogicalName="Emby.Oppo.Lib.SshNet.Security.Cryptography.dll" Visible="false" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Emby.Oppo.TvTests" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- UDF reader shared with the ISO Blu-ray plugin (Blu-ray / DVD detection inside ISO images). -->

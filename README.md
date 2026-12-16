@@ -134,6 +134,10 @@ Then, from any Emby app: **Play on… → OPPO**.
 - Run *Dashboard → Scheduled tasks → "Blu-ray: tracks and runtimes"* once after installing. It analyses the Blu-ray ISOs and folders already in your library.
 - *"OPPO: Dolby Atmos / DTS:X"* runs every night at 3 am (run it once by hand after installing). It finds the Atmos and DTS:X tracks of the titles that have a TrueHD or DTS track, for the audio filter of the web remote. About 7 minutes for 600 titles the first time, then only new titles.
 
+### TV page (beta)
+
+With the OPPO player patch that has the **Emby** tile on its home screen, the OPPO shows your Emby library on the TV and is driven with its own remote: home (continue watching, recently added, top rated), one tab per library, films with filters (Genre and Decade lists, HDR10, Atmos, DTS:X, TrueHD), collections, history. A film's page chooses the version and the disc in place, then **Play**, **Play the disc**, **Main movie only** or **Resume**. When the plugin installs the patch (SSH or USB stick) it writes `emby.conf` next to `server.conf` so that the tile finds Emby; the player must reach the Emby server over HTTP, and playback uses the usual DLNA or share settings.
+
 ### Updating
 
 The plugin's settings page (*Dashboard → Plugins → OPPO*) shows the installed versions and the latest release. **Update** downloads both plugins from GitHub, checks them and replaces the installed files (the previous ones are kept in Emby's cache folder); **Restart Emby** then applies them. Administrators only. Versions older than 0.20.0 are updated once by hand, and so are 0.28.0-beta1 to beta3 to reach 0.28.0. **Also offer beta versions** (off by default) adds beta releases to the check; unticked, only stable releases are offered.

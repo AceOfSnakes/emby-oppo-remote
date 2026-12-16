@@ -97,6 +97,20 @@ namespace Emby.Oppo.Oppo
             public long Checked { get; set; }
             /// <summary>Its installer knows app=emby (patch 1.5 or later): it may be installed and served.</summary>
             public bool Emby { get; set; }
+            /// <summary>The patch has the Home menu's Emby tile (see <see cref="HasTile"/>): emby.conf is written with it.</summary>
+            public bool Tile { get; set; }
+        }
+
+        /// <summary>
+        /// The patch can replace the Favourites tile by an "Emby" one (the TV page of this plugin): its icon tile-emby.png
+        /// is in the bundle and its installer knows emby.conf. The files are the criterion, not the version: a patch under
+        /// development carries the version of the release before it (1.6.0), and a later version could drop the tile.
+        /// An older patch ignores an emby.conf it does not know, but none is written for it.
+        /// </summary>
+        internal static bool HasTile(IDictionary<string, byte[]> files)
+        {
+            if (files == null || !files.ContainsKey("oppo-dac71/tile-emby.png") || !files.TryGetValue("install.sh", out var install)) return false;
+            return Encoding.UTF8.GetString(install).IndexOf("emby.conf", StringComparison.Ordinal) >= 0;
         }
 
         private static string LocalDir()
@@ -252,6 +266,7 @@ namespace Emby.Oppo.Oppo
                 Stamp = stamp,
                 Checked = Now,
                 Emby = text.IndexOf("app=emby", StringComparison.Ordinal) >= 0,
+                Tile = HasTile(files),
             };
             SaveMeta(meta);
             return meta;
@@ -323,12 +338,8 @@ namespace Emby.Oppo.Oppo
         /// </summary>
         public static byte[] StickZip(string serverUrl)
         {
-            var files = Files() ?? throw new InvalidOperationException("no player patch");
-            files.Remove("all.sh");
-            files["oppo-dac71/server.conf"] = Encoding.ASCII.GetBytes(ServerConf(serverUrl));
-            files["oppo-dac71/menu.conf"] = Encoding.ASCII.GetBytes("app=emby\n");
-            files["oppo-dac71/menu.off"] = new byte[0];
-            files["oppo-dac71/mch.off"] = new byte[0];
+            var files = StickFiles(Files() ?? throw new InvalidOperationException("no player patch"), serverUrl);
+            bool tile = HasTile(files);
             using (var output = new MemoryStream())
             {
                 using (var zip = new ZipArchive(output, ZipArchiveMode.Create, true))
@@ -336,7 +347,7 @@ namespace Emby.Oppo.Oppo
                     foreach (var f in files)
                         using (var s = zip.CreateEntry("AutoScript/" + f.Key, CompressionLevel.Optimal).Open())
                             s.Write(f.Value, 0, f.Value.Length);
-                    byte[] readme = Encoding.UTF8.GetBytes(StickReadme(serverUrl).Replace("\n", "\r\n"));
+                    byte[] readme = Encoding.UTF8.GetBytes(StickReadme(serverUrl, tile).Replace("\n", "\r\n"));
                     using (var s = zip.CreateEntry("README.txt", CompressionLevel.Optimal).Open())
                         s.Write(readme, 0, readme.Length);
                 }
@@ -344,26 +355,50 @@ namespace Emby.Oppo.Oppo
             }
         }
 
+        /// <summary>The stick's files: the patch without all.sh, plus the configuration files (emby.conf only if the patch has the tile).</summary>
+        internal static SortedDictionary<string, byte[]> StickFiles(IDictionary<string, byte[]> patch, string serverUrl)
+        {
+            var files = new SortedDictionary<string, byte[]>(patch, StringComparer.Ordinal);
+            files.Remove("all.sh");
+            files["oppo-dac71/server.conf"] = Encoding.ASCII.GetBytes(ServerConf(serverUrl));
+            files["oppo-dac71/menu.conf"] = Encoding.ASCII.GetBytes("app=emby\n");
+            files["oppo-dac71/menu.off"] = new byte[0];
+            files["oppo-dac71/mch.off"] = new byte[0];
+            if (HasTile(files)) files["oppo-dac71/emby.conf"] = Encoding.ASCII.GetBytes(EmbyConf(serverUrl));
+            return files;
+        }
+
+        /// <summary>
+        /// emby.conf: the Emby tile's page is read from this address, the one the player already uses for the patch's updates
+        /// (http only; the helper appends /api/tv/scene, /api/tv/key). With it the Home menu's Favourites tile becomes "Emby".
+        /// </summary>
+        public static string EmbyConf(string serverUrl) =>
+            "# Emby.Oppo: the Home menu's Emby tile (in place of Favourites) shows the Emby page served from here\nEMBY=" + serverUrl + "\n";
+
         public static string ServerConf(string serverUrl) =>
             "# Emby.Oppo: the player patch asks this Emby server for its updates at every start (vidinfo only)\nSERVER=" + serverUrl + "\n";
 
-        private static string StickReadme(string serverUrl) =>
+        private static string StickReadme(string serverUrl, bool tile) =>
             "vidinfo for Emby.Oppo (the UDP-203/205 player patch, vidinfo only)\n\n"
             + "1. Unzip this file at the root of a FAT32 USB stick: the folder AutoScript must be at its root.\n"
             + "2. Plug the stick into the rear USB port of the jailbroken OPPO while it is on.\n"
             + "3. The player installs it by itself and opens its tray when it is done (a minute at most): remove the stick.\n"
             + "   oppo-dac71-result.txt on the stick says INSTALLED. If the tray does not open, switch the player off and on\n"
             + "   again with the stick in.\n\n"
-            + "Nothing changes on the player's screen or sound. vidinfo then updates itself from " + serverUrl + " at\n"
-            + "every start, without SSH.\n\n"
+            + (tile ? "The Home menu's Favourites tile becomes \"Emby\" (the Emby page on the TV); nothing changes on the sound. vidinfo then\n"
+                    + "updates itself from " + serverUrl + " at every start, without SSH.\n\n"
+                : "Nothing changes on the player's screen or sound. vidinfo then updates itself from " + serverUrl + " at\n"
+                    + "every start, without SSH.\n\n")
             + "vidinfo pour Emby.Oppo (le patch du lecteur UDP-203/205, vidinfo seul)\n\n"
             + "1. Décompresser ce fichier à la racine d'une clé USB FAT32 : le dossier AutoScript doit être à sa racine.\n"
             + "2. Brancher la clé sur le port USB arrière de l'OPPO jailbreaké, allumé.\n"
             + "3. Le lecteur l'installe tout seul et ouvre son tiroir quand c'est fini (une minute au plus) : retirer la clé.\n"
             + "   oppo-dac71-result.txt sur la clé dit INSTALLED. Si le tiroir ne s'ouvre pas, éteindre puis rallumer le\n"
             + "   lecteur avec la clé branchée.\n\n"
-            + "Rien ne change à l'écran ni au son du lecteur. vidinfo se met ensuite à jour tout seul depuis " + serverUrl + "\n"
-            + "à chaque démarrage, sans SSH.\n";
+            + (tile ? "La tuile Favoris du menu d'accueil devient « Emby » (la page Emby sur la télé) ; rien ne change au son. vidinfo se met\n"
+                    + "ensuite à jour tout seul depuis " + serverUrl + " à chaque démarrage, sans SSH.\n"
+                : "Rien ne change à l'écran ni au son du lecteur. vidinfo se met ensuite à jour tout seul depuis " + serverUrl + "\n"
+                    + "à chaque démarrage, sans SSH.\n");
 
         // ---------------------------------------------------------------- what the players have
 
@@ -677,6 +712,8 @@ namespace Emby.Oppo.Oppo
             /// <summary>The installer's result line, or the SSH / player error.</summary>
             public string Detail { get; set; }
             public OppoSsh.Outcome Ssh { get; set; }
+            /// <summary>emby.conf was written (the patch has the Emby tile).</summary>
+            public bool Tile { get; set; }
             public string[] Log { get; set; } = Array.Empty<string>();
         }
 
@@ -699,10 +736,11 @@ namespace Emby.Oppo.Oppo
             try
             {
                 string url = serverUrl + "/api/oppo-patch/bundle.tar.gz";
-                string script = InstallScript(url, meta.Md5, serverUrl);
+                bool tile = meta.Tile || HasTile(Files());   // a meta cached before the tile existed has no Tile
+                string script = InstallScript(url, meta.Md5, serverUrl, tile);
                 var (outcome, output) = await OppoSsh.Run(host, password, script, TimeSpan.FromSeconds(240)).ConfigureAwait(false);
                 var lines = (output ?? "").Replace("\r", "").Split('\n');
-                var result = new InstallResult { Ssh = outcome, Log = lines.Where(l => l.Length > 0 && !l.StartsWith("@@", StringComparison.Ordinal)).ToArray() };
+                var result = new InstallResult { Ssh = outcome, Tile = tile, Log = lines.Where(l => l.Length > 0 && !l.StartsWith("@@", StringComparison.Ordinal)).ToArray() };
                 string marker = lines.FirstOrDefault(l => l.StartsWith("@@", StringComparison.Ordinal));
                 if (marker == null)
                 {
@@ -734,7 +772,7 @@ namespace Emby.Oppo.Oppo
         }
 
         /// <summary>The shell script run as root over SSH by <see cref="Install"/> (markers "@@…" give the outcome).</summary>
-        internal static string InstallScript(string url, string md5, string serverUrl)
+        internal static string InstallScript(string url, string md5, string serverUrl, bool tile = false)
         {
             return
                 "D=/mnt/ubi_boot/oppo-dac71; T=/tmp/emby-vidinfo\n"
@@ -745,6 +783,7 @@ namespace Emby.Oppo.Oppo
                 + "gunzip -c patch.tar.gz | tar -xf - && [ -f AutoScript/install.sh ] || { echo '@@failed not a player patch'; cd /; rm -rf $T; exit 0; }\n"
                 + "printf '%s' " + Quote(ServerConf(serverUrl)) + " > AutoScript/oppo-dac71/server.conf\n"
                 + "printf 'app=emby\\n' > AutoScript/oppo-dac71/menu.conf; : > AutoScript/oppo-dac71/menu.off; : > AutoScript/oppo-dac71/mch.off\n"
+                + (tile ? "printf '%s' " + Quote(EmbyConf(serverUrl)) + " > AutoScript/oppo-dac71/emby.conf\n" : "")
                 + "DAC71_SRC=$T/AutoScript DAC71_LOG=$T/install.log DAC71_RESULT=$T/result.txt DAC71_LOCK=$T/lock sh AutoScript/install.sh\n"
                 + "cat $T/install.log; echo \"@@result $(cat $T/result.txt 2>/dev/null)\"; cd /; rm -rf $T\n";
         }

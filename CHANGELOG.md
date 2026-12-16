@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.29.0-beta2
+
+Pre-release. The **TV page**: your Emby library on the OPPO's own TV screen, with the OPPO's remote. Everything in
+0.29.0-beta1 is included.
+
+- **TV page.** The player patch's **Emby** tile opens a page, drawn by the plugin, on the TV. Home (continue watching,
+  recently added, top rated), one tab per Emby library, **Films** with filters (including HDR10, Atmos, DTS:X, TrueHD)
+  and two choice lists, **Genre** and **Decade**, **Collections** and their films, and a history. Posters come from
+  Emby's own image endpoint and the grids scroll by row.
+- **Film page.** Versions and discs are chosen in place: a row of pills for the versions and one for the discs, moving
+  along a row (left / right) chooses, the chips (range, video, format, size) follow at once. Then **Play**, **Play the
+  disc**, **Main movie only** (without menus) and **Resume** start the chosen version and disc on the OPPO. RETURN on a
+  grid goes to the tab bar, RETURN on the bar leaves the page.
+- Collections are read by type (Emby 4.10 puts none under its library folder, which left the Collections page empty);
+  a film's discs and other versions are read with their sources, one entry per film in the lists.
+- **Needs the OPPO player patch with the Emby tile.** When the plugin installs the patch (SSH or USB stick), it writes
+  `emby.conf` (the Emby address the player already uses for updates) next to `server.conf`, only for a patch that has
+  the tile; an older patch gets nothing. Open the tile from the player's home screen.
+- **Beta:** the page was tried on the developer's own setup and has an offline bench (`tests/Emby.Oppo.TvTests`: scene
+  limits, key flows with a simulated player); other setups, players and large libraries are not tested yet.
+- **TV power command not sent when the TV is already on.** The remote's LG driver toggles the power key, so "on" switched
+  a running TV off. The plugin now probes the webOS ports (3000 / 3001, 1.5 s) when a TV address is set, and never sends
+  the command twice within 60 s.
+- **Docs: DLNA is recommended with the player patch**; the network share is the fallback.
+- Emby.Oppo 0.29.0-beta2, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
 ## v0.29.0-beta1
 
 Pre-release. A **Picture** panel on the web remote's playback screen for the OPPO's own picture settings, and an

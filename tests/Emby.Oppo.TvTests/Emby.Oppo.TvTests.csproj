@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Offline bench of the Emby page on the player's TV: generates the scenes from sample data, checks them against the
+       player's limits (SceneLint) and runs the key flows with a fake player launcher. No Emby, no OPPO needed.
+       dotnet run (project) tests/Emby.Oppo.TvTests                 runs the checks (exit code 1 if one fails)
+       dotnet run (project) tests/Emby.Oppo.TvTests dump DIR        also writes the scenes (view them with tools/tv-scene-view.html)
+       dotnet run (project) tests/Emby.Oppo.TvTests serve PORT      serves the page over HTTP for the player's helper
+       The mock-up's data.js (env EMBY_TV_DATA, or the third argument) is used as sample data when present. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Emby.Oppo.TvTests</RootNamespace>
+    <AssemblyName>Emby.Oppo.TvTests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Emby.Oppo\Emby.Oppo.csproj" />
+  </ItemGroup>
+
+</Project>

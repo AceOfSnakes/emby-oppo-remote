@@ -250,6 +250,9 @@ namespace Emby.Oppo
                 case "installed":
                     message = L10n.T(Fr, "✔ vidinfo is installed and running. It now updates itself from Emby (" + server + ") at every start of the player.",
                         "✔ vidinfo est installé et actif. Il se met désormais à jour tout seul depuis Emby (" + server + ") à chaque démarrage du lecteur.");
+                    if (r.Tile)
+                        message += L10n.T(Fr, " The Home menu's Favourites tile becomes \"Emby\" (the Emby page on the TV; after the player's next start if it does not show at once).",
+                            " La tuile Favoris du menu d'accueil devient « Emby » (la page Emby sur la télé ; au prochain démarrage du lecteur si elle n'apparaît pas tout de suite).");
                     break;
                 case "present":
                     message = L10n.T(Fr, "This OPPO already has the player patch from another app (version " + r.Detail + "), which brings vidinfo and keeps it up to date: it was left as it is.",

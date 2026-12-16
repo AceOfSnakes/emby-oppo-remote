@@ -38,6 +38,11 @@ namespace Emby.Oppo
         private readonly System.Collections.Concurrent.ConcurrentDictionary<string, User> _users =
             new System.Collections.Concurrent.ConcurrentDictionary<string, User>(StringComparer.Ordinal);
 
+        private volatile User _lastUser;
+
+        /// <summary>The account that last started a movie on an OPPO (the TV page shows its library, resume points and history), or null.</summary>
+        internal User LastUser() => _lastUser;
+
         private readonly MediaBrowser.Controller.MediaEncoding.IMediaEncoder _mediaEncoder;
         private readonly MediaBrowser.Common.Configuration.IApplicationPaths _paths;
 
@@ -132,6 +137,7 @@ namespace Emby.Oppo
             if (previous == null || previous.InternalId != user.InternalId)
                 _logger.Info("OPPO: playing for user {0} (resume point and watched state recorded for them)", user.Name);
             _users[deviceId ?? ""] = user;
+            _lastUser = user;
             Register();
         }
 

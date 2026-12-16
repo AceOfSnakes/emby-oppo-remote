@@ -68,6 +68,9 @@ namespace Emby.Oppo
         private readonly bool _isMain;
         private PlayerSettings _extra;   // an additional player's settings (updated by the entry point)
 
+        /// <summary>The player's address (the TV page finds the session of the player that asks).</summary>
+        internal string PlayerAddress => (Player?.Address ?? "").Trim();
+
         /// <summary>True for the main player's session.</summary>
         internal bool IsMain => _isMain;
 

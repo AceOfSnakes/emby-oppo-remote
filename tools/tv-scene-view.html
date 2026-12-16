@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>TV scene viewer (Emby page)</title>
+<style>
+body { margin: 0; background: #111; color: #ccc; font: 14px system-ui, sans-serif; }
+#bar { padding: 6px 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#bar a { color: #8cf; text-decoration: none; padding: 2px 6px; border: 1px solid #345; border-radius: 4px; }
+#bar a.on { background: #345; }
+#wrap { width: 1920px; height: 1080px; transform-origin: 0 0; }
+#s { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: "Inter Tight", "Inter", system-ui, sans-serif; }
+.e { position: absolute; white-space: nowrap; overflow: hidden; display: flex; align-items: center; box-sizing: border-box; }
+.ph { background: linear-gradient(160deg, #3a4150, #1b1f27); color: #5d6676; justify-content: center; font-size: 28px; }
+</style></head><body>
+<div id="bar"></div><div id="wrap"><div id="s"></div></div>
+<!-- Draws a scene text as the player's page would (fonts as measured on the TV, the draw order, the focus frame). Pictures are
+     placeholders (they are Emby URLs). Usage: serve this folder (python3 -m http.server) and open index.html#NN-name,
+     where NN-name.txt is a scene written by: dotnet run (project) tests/Emby.Oppo.TvTests dump DIR -->
+<script>
+var IMAGES = {};   // optional images.json (film id: picture URL) next to the scenes: the sample data's own pictures instead of the placeholders
+var F = { s0: 19, s1: 26, s2: 33, d0: 36, d1: 41, d2: 50, b0: 28, b1: 50, b2: 66 }, W = { s: 500, d: 600, b: 800 };
+function col(c) { return 'rgba(' + parseInt(c.slice(2, 4), 16) + ',' + parseInt(c.slice(4, 6), 16) + ',' + parseInt(c.slice(6, 8), 16) + ',' + parseInt(c.slice(0, 2), 16) / 255 + ')'; }
+function fit() { var k = Math.min(innerWidth / 1920, (innerHeight - 40) / 1080); document.getElementById('wrap').style.transform = 'scale(' + k + ')'; }
+addEventListener('resize', fit); fit();
+function show(t) {
+  var h = '', gets = {}, hl = { c: 'ffffffff', w: 4 }, hlfill = '40ffffff', hlround = 0, hlring = null, items = [], focus = null;
+  t.split('\n').forEach(function (l) { var w = l.split(' '); if (w[0] === 'get') gets[w[1]] = w[2];
+    if (w[0] === 'hl') hl = { c: w[1], w: +w[2] }; if (w[0] === 'hlfill') hlfill = w[1]; if (w[0] === 'hlround') hlround = +w[1]; if (w[0] === 'hlring') hlring = +w[1];
+    if (w[0] === 'focus') focus = w[1]; if (w[0] === 'item') items.push({ x: +w[1], y: +w[2], w: +w[3], h: +w[4], n: w[5], st: w[6] || '' }); });
+  var kinds = ['img', 'box', 'txt'];
+  kinds.forEach(function (kind) { t.split('\n').forEach(function (l) { var w = l.split(' ');
+    if (w[0] !== kind && !(kind === 'box' && w[0] === 'bar')) return;
+    if (kind === 'img') { var m = (w[6] || '').match(/^(?:p|bg)-([^-]+)-/); var pic = m && IMAGES[m[1]]; h += '<div class="e ph" style="' + (pic ? 'background:url(' + pic + ') center/cover;' : '') + 'left:' + w[2] + 'px;top:' + w[3] + 'px;width:' + w[4] + 'px;height:' + w[5] + 'px;font-size:' + Math.max(16, Math.min(40, w[4] / 8)) + 'px">' + (m && !pic ? m[1] : '') + '</div>'; }
+    if (kind === 'box') h += '<div class="e" style="left:' + w[2] + 'px;top:' + w[3] + 'px;width:' + w[4] + 'px;height:' + w[5] + 'px;background:' + col(w[6]) + ';border-radius:' + (+w[7] || 0) + 'px"></div>';
+    if (kind === 'txt') { var tx = l.split(' ').slice(9).join(' ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      h += '<div class="e" style="left:' + w[2] + 'px;top:' + w[3] + 'px;width:' + w[4] + 'px;height:' + w[5] + 'px;font-size:' + F[w[6]] + 'px;font-weight:' + W[w[6][0]] + ';color:' + col(w[7]) + ';justify-content:' + ({ l: 'flex-start', c: 'center', r: 'flex-end' })[w[8]] + '">' + tx + '</div>'; }
+  }); });
+  items.forEach(function (i) { if (i.n !== focus) return;
+    if (i.st === 'f') h += '<div class="e" style="left:' + i.x + 'px;top:' + i.y + 'px;width:' + i.w + 'px;height:' + i.h + 'px;background:' + col(hlfill) + ';border-radius:' + Math.min(i.h / 2, hlround) + 'px"></div>';
+    else if (i.st !== 'n') { var r = i.st === 'o' ? i.h / 2 + hl.w : (hlring === null ? hlround : hlring);
+      h += '<div class="e" style="left:' + (i.x - hl.w) + 'px;top:' + (i.y - hl.w) + 'px;width:' + (i.w + 2 * hl.w) + 'px;height:' + (i.h + 2 * hl.w) + 'px;border:' + hl.w + 'px solid ' + col(hl.c) + ';border-radius:' + r + 'px"></div>'; } });
+  document.getElementById('s').innerHTML = h;
+}
+function load() { var n = location.hash.slice(1); if (!n) return;
+  fetch(n + '.txt').then(function (r) { return r.text(); }).then(show);
+  document.querySelectorAll('#bar a').forEach(function (a) { a.className = a.getAttribute('href') === '#' + n ? 'on' : ''; }); }
+fetch('images.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (j) { IMAGES = j; return fetch('list.txt'); }).then(function (r) { return r.text(); }).then(function (t) {
+  document.getElementById('bar').innerHTML = t.split('\n').filter(Boolean).map(function (n) { return '<a href="#' + n + '">' + n + '</a>'; }).join('');
+  if (!location.hash) location.hash = '#' + t.split('\n')[0]; load(); }).catch(function () { load(); });
+addEventListener('hashchange', load);
+</script></body></html>
