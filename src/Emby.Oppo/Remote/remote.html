@@ -325,9 +325,14 @@
   .pill.on { color: var(--accent); }
 
   /* 0.11: two-column item page and remote alongside, on landscape tablets */
-  @media (min-width: 900px) and (orientation: landscape) {
-    .dcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; align-items: start; }
-    .dcols .dcol-r { padding-top: 18px; }
+  /* two columns only when the page itself is wide enough: with the side menu and the docked remote, a 1280 px window
+     leaves the item page under 600 px, where two columns cut the Resume button and the audio track */
+  .dcols-box { container-type: inline-size; }
+  @media (orientation: landscape) {
+    @container (min-width: 820px) {
+      .dcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+      .dcols .dcol-r { padding-top: 18px; }
+    }
   }
   @media (min-width: 1100px) and (orientation: landscape) {
     #player, #player[hidden] {
@@ -776,7 +781,8 @@
   .hero { -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent); }
   .hero::after { display: none; }
   .act-row .btn.primary { white-space: nowrap; font-size: 14.5px; padding: 0 14px; min-width: 0; }
-  .act-row .btn.primary span { overflow: hidden; text-overflow: ellipsis; }
+  /* a long label (Resume at 1:02:15 · disc 2) goes on two lines on a narrow page instead of being cut */
+  .act-row .btn.primary span { white-space: normal; text-wrap: balance; line-height: 1.2; text-align: center; padding: 6px 0; }
   .row-btns { gap: 8px; margin: 0 0 16px; }
   .row-btns .pill { min-height: 40px; font-size: 13.5px; padding: 0 14px; white-space: nowrap; }
   .row-btns .pill svg { width: 18px; height: 18px; }
@@ -3099,7 +3105,7 @@
     // Two columns on landscape tablets (stacked on phones).
     var head = node.lastChild;
     var colL = el('div', { 'class': 'dcol-l' }), colR = el('div', { 'class': 'dcol-r' });
-    node.appendChild(el('div', { 'class': 'dcols' }, [colL, colR]));
+    node.appendChild(el('div', { 'class': 'dcols-box' }, [el('div', { 'class': 'dcols' }, [colL, colR])]));
     colL.appendChild(head);
     colL.appendChild(badges);
     colL.appendChild(verBox);
