@@ -4,13 +4,9 @@ Two Emby Server plugins and an Android app to play your library on an **OPPO UDP
 
 Written from scratch using the OPPO's public IP control protocol and Emby's public plugin API. No third-party code is included.
 
-**New in 0.27: vidinfo installed by the plugin.** On a jailbroken UDP-203 or UDP-205 (203 not tested yet), *Player → Player information (vidinfo)* installs it (over SSH, or with a USB stick when the player has no SSH) and keeps it up to date (see [vidinfo](#jailbreak-vidinfo)).
+**Current version: 0.28.** A web remote with a new look (glass panels, Onest font, format labels), **Play over DLNA** as the recommended way with the OPPO player patch 1.6.0 or later, **several OPPO players** in Emby's **Play on…** menu, **vidinfo** installed and kept up to date by the plugin on a jailbroken player (see [vidinfo](#jailbreak-vidinfo)), updates from the plugin's settings page (with **Also offer beta versions** if you want them), and on a Synology a **package in Package Center**: add our package source once (`https://run51.github.io/synology-packages/index.json`) and Package Center installs both plugins and offers each new version (see [On a Synology NAS](#on-a-synology-nas)). See the [screenshots](#screenshots) and the [changelog](CHANGELOG.md).
 
-**On a Synology: a package in Package Center.** With Emby Server from Package Center, add our package source once (`https://run51.github.io/synology-packages/index.json`) and Package Center installs both plugins and offers each new version (see [On a Synology NAS](#on-a-synology-nas)).
-
-**New in 0.26: several OPPO players** in Emby's **Play on…** menu, each under its own name (*Player → Other OPPO players*).
-
-**New in 0.24: a redesigned remote.** The film's artwork behind every page, a colour taken from each film's poster, a playback screen that fits a phone without scrolling, French trailers, an input screen for the OPPO, and what the OPPO and the amplifier really output. See the [screenshots](#screenshots) and the [changelog](CHANGELOG.md).
+**Beta:** a pre-release on the [Releases](../../releases) page adds a **Picture** panel to the remote (the OPPO's picture settings, with an automatic picture mode). It is not part of the stable version yet.
 
 The interface is available in **English and French**. The language follows the device or browser, and you can change it in the remote's settings.
 
@@ -24,20 +20,20 @@ The interface is available in **English and French**. The language follows the d
 
 ## Screenshots
 
-The web remote, which is also what both Android apps show (0.24, in English; titles and summaries come from the Emby library):
+The web remote, which is also what both Android apps show (0.28, in English; the films, posters and text are made-up example data):
 
 <p>
-  <img src="docs/screenshots/phone-home.jpg" width="200" alt="Home: the film to resume, the OPPO card with Showtime, recent and favourite films, the mini player">
-  <img src="docs/screenshots/phone-library.jpg" width="200" alt="Library grid with 4K / Dolby Vision / HDR10 badges, sorting and filters">
-  <img src="docs/screenshots/phone-title.jpg" width="200" alt="Film page: trailer label, disc and audio formats, Resume and From the start, audio and subtitle tracks">
-  <img src="docs/screenshots/phone-player.jpg" width="200" alt="Playback: the chapter's picture with the progress bar, what the OPPO and the amplifier output, transport keys, chapters, D-pad, Denon volume">
+  <img src="docs/screenshots/phone-home.jpg" width="200" alt="Home: greeting, the OPPO card, the film to resume, the latest films, the mini player of the film playing and the five tabs (Home, Library, Search, Remote, Room)">
+  <img src="docs/screenshots/phone-library.jpg" width="200" alt="Library grid with 4K, Dolby Vision and HDR10 labels on the posters, sorting and filters">
+  <img src="docs/screenshots/phone-title.jpg" width="200" alt="Film page: format labels (Blu-ray, 4K, Dolby Vision, TrueHD 7.1, Atmos), Resume, From the start and No menus, audio and subtitle choice">
+  <img src="docs/screenshots/phone-player.jpg" width="200" alt="Playback: the progress bar, the OPPO and amplifier readout (4K, Dolby Vision, Atmos, volume), transport keys, chapters, D-pad, amplifier volume">
 </p>
 
-On a tablet or a computer in landscape, the library is on the left and the remote stays on the right:
+On a tablet or a computer in landscape, a side panel is on the left and the remote stays docked on the right:
 
-<img src="docs/screenshots/tablet-title-remote.jpg" width="820" alt="Tablet layout: film page with the remote on the right">
+<img src="docs/screenshots/tablet-title-remote.jpg" width="820" alt="Wide layout: side panel on the left, film page in the middle, the remote docked on the right">
 
-<img src="docs/screenshots/tablet-player.jpg" width="820" alt="Tablet layout: now playing, with the OPPO and amplifier output lines and the chapters">
+<img src="docs/screenshots/tablet-player.jpg" width="820" alt="Wide layout: now playing with the OPPO and amplifier readout and the chapters, the remote with audio and subtitles on the right">
 
 ## Installing the plugins
 
