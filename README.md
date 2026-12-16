@@ -6,7 +6,7 @@ Written from scratch using the OPPO's public IP control protocol and Emby's publ
 
 **New in 0.27: vidinfo installed by the plugin.** On a jailbroken UDP-203 or UDP-205 (203 not tested yet), *Player → Player information (vidinfo)* installs it (over SSH, or with a USB stick when the player has no SSH) and keeps it up to date (see [vidinfo](#jailbreak-vidinfo)).
 
-**New in 0.26.1: a Synology package.** With Emby Server from Package Center, `EmbyOppoIntegration-<version>.spk` installs both plugins through **Package Center → Manual Install** (see [On a Synology NAS](#on-a-synology-nas)).
+**On a Synology: a package in Package Center.** With Emby Server from Package Center, add our package source once (`https://run51.github.io/synology-packages/index.json`) and Package Center installs both plugins and offers each new version (see [On a Synology NAS](#on-a-synology-nas)).
 
 **New in 0.26: several OPPO players** in Emby's **Play on…** menu, each under its own name (*Player → Other OPPO players*).
 
@@ -56,20 +56,17 @@ Emby has no catalog for third-party plugins: they are installed by copying the D
 
 First check how Emby is installed: if **Emby Server** is listed in **Package Center → Installed**, use the Synology package. Use the Container Manager method only if Emby already runs as a container (there is no need to install Container Manager otherwise).
 
-**Emby from Package Center: the Synology package** (DSM 7, contributed by AceOfSnakes):
+**Emby from Package Center: the Synology package** (DSM 7, contributed by AceOfSnakes). Add our package source once, and Package Center installs the package and offers each new stable version like any other package:
 
-1. Download `EmbyOppoIntegration-<version>.spk` from the [Releases](../../releases) page.
-2. **Package Center → Manual Install**, choose the file, and confirm the warning about a package from outside Synology.
-3. Optional step: an Emby API key (*Dashboard → Advanced → API Keys → New Api Key*) and Emby's HTTP port (8096), so that the package restarts Emby by itself. Left empty, restart Emby yourself (**Package Center → Emby Server → Stop**, then **Run**).
-4. Run *Dashboard → Scheduled tasks → "Blu-ray: tracks and runtimes"* once (see [Scheduled tasks](#scheduled-tasks)).
+1. **Package Center → Settings → Package Sources → Add**: name `run51`, location `https://run51.github.io/synology-packages/index.json`. This one source holds all our Synology packages (this plugin and [OPPO USB Music](https://github.com/run51/oppo-usb-music)). The older source `https://run51.github.io/emby-oppo-remote/index.json` still works, for this plugin only.
+2. **Package Center → Settings → General → Trust Level**: choose **Any publisher**. The package is not signed by Synology, so Package Center hides it otherwise.
+3. **Package Center → Community**: install **Emby Oppo integration**, and confirm the warning about a package from outside Synology.
+4. Optional step: an Emby API key (*Dashboard → Advanced → API Keys → New Api Key*) and Emby's HTTP port (8096), so that the package restarts Emby by itself. Left empty, restart Emby yourself (**Package Center → Emby Server → Stop**, then **Run**).
+5. Run *Dashboard → Scheduled tasks → "Blu-ray: tracks and runtimes"* once (see [Scheduled tasks](#scheduled-tasks)).
 
-**Updates from Package Center** (suggested and set up by AceOfSnakes): add this project as a package source, and Package Center offers each new stable version like any other package.
+New stable versions then appear under **Package Center → Installed**. Betas are not published there: install them by hand.
 
-1. **Package Center → Settings → Package Sources → Add**: name `Emby OPPO`, location `https://run51.github.io/emby-oppo-remote/index.json`.
-2. The package is not signed by Synology: in **Package Center → Settings → General → Trust Level**, choose **Any publisher** if Package Center does not show it.
-3. New stable versions then appear under **Package Center → Installed** (betas are not published there: install them by hand).
-
-Without the package source, later stable updates are done from the plugin's page, as with any install (see [Updating](#updating)): Package Center keeps showing the version of the package you installed, which does not matter. A newer `.spk` can also be installed over it the same way (the API key is kept); that is also how to install a beta. **Uninstall** in Package Center removes both plugins and restarts Emby.
+**Without the package source:** download `EmbyOppoIntegration-<version>.spk` from the [Releases](../../releases) page and use **Package Center → Manual Install** (then steps 4 and 5). Package Center then never offers updates for it, as it does not know where it came from. Add the package source at any time: it recognises the package already installed and offers the next versions. Until then, update from the plugin's page, as with any install (see [Updating](#updating)): Package Center keeps showing the version of the package you installed, which does not matter. A newer `.spk` can also be installed over it the same way (the API key is kept); that is also how to install a beta. **Uninstall** in Package Center removes both plugins and restarts Emby.
 
 **Emby in Container Manager (Docker):**
 
