@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.29.0-beta3
+
+Pre-release. Two display fixes on top of 0.29.0-beta2 (everything in it is included).
+
+- **Web remote, film page:** the page keeps a single column when it is narrower than 820 px. With the side menu and the
+  docked remote, a 1280 px window left two cramped columns that cut the **Resume** button and the audio track. On a
+  narrow phone, a long **Resume at …** label now goes on two lines instead of being cut.
+- **TV page, film page:** a button without a second line (**Play**) has its label centred in the button, not at its top.
+- Emby.Oppo 0.29.0-beta3, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged. Player patch 1.7.0 (unchanged).
+
 ## v0.29.0-beta2
 
 Pre-release. The **TV page**: your Emby library on the OPPO's own TV screen, with the OPPO's remote. Everything in
