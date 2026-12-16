@@ -280,6 +280,8 @@ namespace Emby.Oppo
         public string OutputVideo { get; set; }
         /// <summary>The same picture, in parts, for the web remote's coloured labels (oppo-dv-mkv's vidinfo only), or null.</summary>
         public VidInfo.PictureParts OutputPicture { get; set; }
+        /// <summary>The OPPO's picture mode (0-2) as last set or read by the plugin, or null if not known yet.</summary>
+        public int? PictureMode { get; set; }
         public string OutputAudio { get; set; }
         public string OutputSubtitle { get; set; }
         /// <summary>Scheduled power-off time (UTC, ISO 8601), or null.</summary>
@@ -425,7 +427,8 @@ namespace Emby.Oppo
 
         public async Task<object> Get(RemoteState request)
         {
-            var result = new RemoteStateResult { CanRestart = Plugin.Instance.Configuration.SshRestart };
+            int pictureMode = PictureSettings.CurrentMode;
+            var result = new RemoteStateResult { CanRestart = Plugin.Instance.Configuration.SshRestart, PictureMode = pictureMode >= 0 ? pictureMode : (int?)null };
             // Not set up yet: the remote says where to set the player's address (it used to stay on
             // "Connecting…" with "Emby is not responding", the request failing; forum report, 2026-11-20).
             if (string.IsNullOrWhiteSpace(Plugin.Instance.Configuration.OppoAddress))
@@ -1047,6 +1050,7 @@ namespace Emby.Oppo
                     string.Equals(s.Client, "OPPO", StringComparison.Ordinal) && s.SessionControllers.OfType<OppoSessionController>().Any(c => c.IsMain));
                 if (long.TryParse(session?.NowPlayingItem?.Id, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id))
                     kind = PictureSettings.Kind(_itemRepository.GetMediaStreams(new MediaStreamQuery { ItemId = id }, CancellationToken.None));
+                PictureSettings.CurrentMode = picture.Mode;
                 var hdr = picture.Hdr?.FirstOrDefault(h => h.Key == "hdr");
                 _hdrOptions = hdr?.Options;
                 _hdrValue = hdr?.Value ?? -1;
@@ -1118,6 +1122,7 @@ namespace Emby.Oppo
             using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
             {
                 bool ok = await Oppo.SetSetup(menu, parent, row, value, cts.Token).ConfigureAwait(false);
+                if (ok && kind == "mode") PictureSettings.CurrentMode = value;
                 _logger.Info("OPPO: web remote, picture {0} (profile {1}, item {2}) = {3}: {4}", kind, request.Profile, request.Item, value, ok ? "OK" : "refused");
                 return new RemoteActionResult { Ok = ok, Message = ok ? null : L10n.T(Fr, "The OPPO refused the setting", "L'OPPO a refusé le réglage") };
             }

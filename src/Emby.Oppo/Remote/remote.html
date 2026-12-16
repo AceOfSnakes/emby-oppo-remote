@@ -3478,6 +3478,7 @@
     last.title = title || null;
     // The OPPO's outputs come with the polls that ask for the tracks: kept in between, cleared when nothing plays.
     if (!playing) last.outVideo = last.outAudio = last.outPic = null;
+    if (s.PictureMode != null) picSync(s.PictureMode);
     else if (s.OutputVideo !== undefined || s.OutputAudio !== undefined) {
       last.outVideo = s.OutputVideo || null; last.outAudio = s.OutputAudio || null; last.outPic = s.OutputPicture || null;
     }
@@ -3773,7 +3774,7 @@
     { key: 'pic_hue', min: -16, max: 16 }, { key: 'pic_saturation', min: -16, max: 16 },
     { key: 'pic_sharpness', min: 0, max: 16 }, { key: 'pic_noise', min: 0, max: 3, choices: true }
   ];
-  var pic = null, picAuto = null, picNow = null, picView = 0, picLoading = false, picQueue = Promise.resolve(), picTimers = {};
+  var pic = null, picAuto = null, picNow = null, picMode = null, picView = 0, picLoading = false, picQueue = Promise.resolve(), picTimers = {};
   function picSigned(v, min) { return min < 0 && v > 0 ? '+' + v : String(v); }
   // One setting at a time, and at least 600 ms apart: each one is written to the player's setup, and a quick
   // series of them during playback has left the player stuck (Stop no longer answered).
@@ -3788,7 +3789,21 @@
   }
   function picTile() {
     var b = $('tt-pic');
-    if (b) b.textContent = pic ? t('pic_mode_n', pic.Mode + 1) : t('pic_set');
+    var mode = pic ? pic.Mode : picMode;
+    if (b) b.textContent = mode != null ? t('pic_mode_n', mode + 1) : t('pic_set');
+  }
+  // The mode the plugin last set (automatic mode at the film's start) or read, given with each playback state:
+  // the tile and an open panel follow it without reading the settings again.
+  function picSync(mode) {
+    if (mode == null || mode === picMode) return;
+    picMode = mode;
+    if (pic && pic.Mode !== mode) {
+      var follow = picView === pic.Mode;
+      pic.Mode = mode;
+      if (follow) picView = mode;
+      picDraw();
+    }
+    picTile();
   }
   function picLoad() {
     if (picLoading) return;
@@ -3800,6 +3815,7 @@
       picLoading = false;
       if (!r || !r.Ok || !r.Picture) { picFail((r && r.Message) || t('pic_failed')); return; }
       pic = r.Picture;
+      picMode = pic.Mode;
       picAuto = r.Auto;
       picNow = r.NowKind;
       picView = pic.Mode;
@@ -3826,7 +3842,7 @@
       var b = el('button', { type: 'button', 'aria-pressed': i === pic.Mode ? 'true' : 'false' }, [el('span', { text: t('pic_mode_n', i + 1) }), used.length ? el('small', { text: used.join(' · ') }) : null]);
       b.addEventListener('click', function () {
         buzz();
-        pic.Mode = picView = i;
+        pic.Mode = picView = picMode = i;
         picTile();
         picDraw();
         picSend({ Kind: 'mode', Value: i }, t('pic_mode_applied', i + 1));

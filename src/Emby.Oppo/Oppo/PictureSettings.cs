@@ -26,6 +26,13 @@ namespace Emby.Oppo.Oppo
         /// <summary>Row of noise reduction in a profile: never changed during playback (it freezes the player).</summary>
         public const int NoiseReductionItem = 5;
 
+        /// <summary>
+        /// The OPPO's picture mode (0-2) as last set or read by the plugin (automatic mode at a film's start, the Picture
+        /// panel), -1 before any; given to the web remote with the playback state so its Picture tile is right at once.
+        /// Not seen: a mode changed with the OPPO's own remote (PIC key) until the panel reads the settings again.
+        /// </summary>
+        public static volatile int CurrentMode = -1;
+
         /// <summary>A playback state (#QPL) in which a film is open: playing, paused, searching, loading or in a disc menu.</summary>
         public static bool IsPlaying(string state)
         {

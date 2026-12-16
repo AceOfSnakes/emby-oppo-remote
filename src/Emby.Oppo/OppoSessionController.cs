@@ -780,6 +780,7 @@ namespace Emby.Oppo
                 int mode = PictureSettings.AutoMode(config, kind);
                 if (mode < 0) { _logger.Info("OPPO: automatic picture mode: {0} film, mode left as it is", kind ?? "unknown"); return; }
                 bool ok = await oppo.SetSetup(PictureSettings.ModeList, PictureSettings.ModeParent, 0, mode, ct).ConfigureAwait(false);
+                if (ok) PictureSettings.CurrentMode = mode;
                 _logger.Info("OPPO: automatic picture mode: {0} film → Mode {1}: {2}", kind, mode + 1, ok ? "OK" : "refused");
             }
             catch (Exception ex) when (!(ex is OperationCanceledException))
