@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.29.0-beta1
+
+Pre-release. A **Picture** panel on the web remote's playback screen for the OPPO's own picture settings, and an
+**automatic picture mode** chosen by the film's kind of picture. Everything in 0.28.1 is included.
+
+- **Picture panel.** A **Picture** tile next to Audio and Subtitles (the Info key becomes an icon) opens the OPPO's three
+  picture modes (Mode 1-3: choosing one applies it, like the PIC key of the OPPO remote) and the six adjustments of the
+  mode shown: brightness, contrast, hue and saturation (−16 to +16), sharpness (0 to 16), noise reduction (Off, 1-3).
+  **Reset to zero** puts the six back to 0. A folded **HDR** section holds HDR, target luminance, HDR to SDR mode and
+  Dolby Vision processing, with the OPPO's own option names; target luminance and HDR to SDR mode are dimmed unless HDR
+  is set to Off (they only act when the OPPO converts to SDR). On a wide screen the panel sits under the track lists.
+- **Automatic picture mode** (Room page, off by default): the mode the OPPO switches to when a film starts, for
+  **4K Dolby Vision**, **4K HDR** (HDR10, HDR10+, HLG) and **HD** (1080p, 720p, DVD, 4K without HDR), each Mode 1-3 or
+  None (defaults Mode 1, 2, 3). Sent once per film started through Emby; a mode changed by hand during the film is kept.
+  The Picture tile shows the mode set at the film's start without opening the panel.
+- **Dolby Vision output.** Sharpness has no visible effect while the OPPO outputs Dolby Vision (a Dolby Vision film, or
+  HDR set to Dolby Vision): the player turns its sharpness stage off then. Its row is dimmed with a line saying so.
+  **Noise reduction cannot be changed during a Dolby Vision film**: on a UDP-205 that froze the player (only unplugging
+  helped); the player turns noise reduction off for Dolby Vision and the change turned it back on. During HDR10 and SDR
+  films it is changed normally (checked on a UDP-205).
+- Settings are sent one at a time, at least 600 ms apart; − / + and the sliders send once they rest for 700 ms. A quick
+  series of settings during playback had left the player stuck.
+- How it works: the interface the OPPO offers its phone app (port 436): `/getsetupmenu` and `/getsetupdbfile` to read
+  the settings (about 4 s, each time the panel opens), `/setupsync` to change one. Nothing is polled; IP control (port 23)
+  is not used. Routes `GET` / `POST /Oppo/Remote/Picture` and `/Oppo/Remote/PictureAuto`; settings `AutoPicture`,
+  `AutoPictureDv`, `AutoPictureHdr`, `AutoPictureSdr`.
+- Known limit: a mode changed with the OPPO's own remote is seen at the next opening of the panel.
+- Emby.Oppo 0.29.0-beta1, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
 ## v0.28.1
 
 Fix release.
@@ -63,16 +92,6 @@ fallback: for a player with neither the player patch nor the mod, or if DLNA fai
 for BDMV folders" advice is gone. The README says the same, and the settings screenshots are redone (in English).
 
 - Emby.Oppo 0.28.0-beta2, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
-
-**Picture** panel on the playback screen: the OPPO's own picture settings (Setup › Video), changed while the film plays.
-
-- A **Picture** tile next to Audio and Subtitles (the Info key becomes an icon) opens a panel with the three picture modes (Mode 1-3: choosing one applies it, like the PIC key of the OPPO remote) and the six adjustments of the mode shown: brightness, contrast, hue and saturation (−16 to +16), sharpness (0 to 16), noise reduction (Off, 1-3). **Reset to zero** puts the six back to 0. A folded **HDR** section holds HDR, target luminance, HDR to SDR mode and Dolby Vision processing, with the OPPO's own option names. Target luminance and HDR to SDR mode are dimmed, with a line saying so, unless HDR is set to Off: they only act when the OPPO converts HDR to SDR itself. On a wide screen the panel sits under the track lists, with a button to read the settings.
-- **Automatic picture mode** (Room page, off by default): the picture mode the OPPO switches to when a film starts, by its kind of picture: **4K Dolby Vision**, **4K HDR** (HDR10, HDR10+, HLG) and **HD** (everything else: 1080p, 720p, DVD, 4K without HDR), each Mode 1-3 or None (defaults Mode 1, 2, 3). Sent once per disc or file, right after the tracks, for films started through Emby; a mode changed by hand during the film is kept. With it on, the Picture panel names each mode after its films (Mode 3 · HD) and says which one the film playing uses. Saved in the plugin's settings (`AutoPicture`, `AutoPictureDv`, `AutoPictureHdr`, `AutoPictureSdr`); routes `GET` / `POST /Oppo/Remote/PictureAuto`.
-- The plugin uses the interface the OPPO offers its phone app (port 436): `/getsetupmenu` and `/getsetupdbfile` to read the settings (the player writes a small SQLite file: reading takes about 4 s, each time the panel opens), `/setupsync` to change one (applied at once). Nothing is polled and IP control (port 23) is not used. New routes `GET /Oppo/Remote/Picture` and `POST /Oppo/Remote/Picture` (Kind = mode, adjust, hdr, luminance, sdr or dv).
-- Settings are sent one at a time, at least 600 ms apart, and the − / + buttons and sliders send their value once they rest for 700 ms (several presses send one setting). On a UDP-205 during playback, about fifty settings sent in a minute (sharpness pressed step by step, then noise reduction, brightness and hue) left the player stuck: playback looked on but Stop no longer answered, until the player was unplugged.
-- **Noise reduction is changed only when nothing plays.** On a UDP-205, changing it during a film froze the picture at once (twice, 2026-12-15): Stop no longer answered and only unplugging the player helped. The plugin now refuses it while a film is open (one #QPL query), with a message, and the panel puts the previous value back and says so under the row. The other adjustments were changed during playback without trouble.
-- **Sharpness is dimmed, with a line, while the OPPO outputs Dolby Vision**: a Dolby Vision film, or HDR set to Dolby Vision (the OPPO converts every film). It then has no visible effect, TV-led or player-led, while brightness, contrast, hue and saturation still act. With HDR on Auto, sharpness acts on HDR10 films and 1080p Blu-rays (checked on a UDP-205, 2026-12-15).
-- Checked on a UDP-205: the settings read back match the player's Setup, and a brightness change was applied and read back. Not checked yet during playback.
 
 ## v0.28.0-beta1
 
