@@ -1012,6 +1012,28 @@ namespace Emby.Oppo
             }
         }
 
+        // HDR row of the OPPO as last read by the Image panel (options in the player's language, selected index),
+        // kept to know whether the output is Dolby Vision without reading the settings file again.
+        private static volatile List<string> _hdrOptions;
+        private static volatile int _hdrValue = -1;
+
+        /// <summary>
+        /// Whether the OPPO outputs Dolby Vision: the film playing is Dolby Vision, or HDR is set to Dolby Vision.
+        /// Unknown (panel never read) counts as Dolby Vision.
+        /// </summary>
+        private bool OutputsDolbyVision()
+        {
+            var session = _sessionManager.Sessions.FirstOrDefault(s =>
+                string.Equals(s.Client, "OPPO", StringComparison.Ordinal) && s.SessionControllers.OfType<OppoSessionController>().Any(c => c.IsMain));
+            if (long.TryParse(session?.NowPlayingItem?.Id, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id)
+                && PictureSettings.Kind(_itemRepository.GetMediaStreams(new MediaStreamQuery { ItemId = id }, CancellationToken.None)) == "dv")
+                return true;
+            var options = _hdrOptions;
+            int value = _hdrValue;
+            if (options == null || value < 0 || value >= options.Count) return true;
+            return options[value].IndexOf("Dolby", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         /// <summary>Picture settings, read once when the remote's Image panel opens (about 4 s: the player builds a file).</summary>
         public async Task<object> Get(RemotePicture request)
         {
@@ -1025,6 +1047,9 @@ namespace Emby.Oppo
                     string.Equals(s.Client, "OPPO", StringComparison.Ordinal) && s.SessionControllers.OfType<OppoSessionController>().Any(c => c.IsMain));
                 if (long.TryParse(session?.NowPlayingItem?.Id, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id))
                     kind = PictureSettings.Kind(_itemRepository.GetMediaStreams(new MediaStreamQuery { ItemId = id }, CancellationToken.None));
+                var hdr = picture.Hdr?.FirstOrDefault(h => h.Key == "hdr");
+                _hdrOptions = hdr?.Options;
+                _hdrValue = hdr?.Value ?? -1;
                 return new PictureResult { Ok = true, Picture = picture, Auto = AutoSettings(), NowKind = kind };
             }
         }
@@ -1066,19 +1091,20 @@ namespace Emby.Oppo
                 var range = PictureSettings.Adjustments[request.Item];
                 if (value < range.Min || value > range.Max) return Refused();
                 (menu, parent, row) = (0, PictureSettings.FirstProfileMenu + request.Profile, request.Item);
-                // Noise reduction changed during playback freezes the UDP-205 (2026-12-15, twice: the picture stops,
-                // Stop no longer answers, only unplugging helps). It is changed only when nothing plays.
-                if (request.Item == PictureSettings.NoiseReductionItem)
+                // Noise reduction changed during playback froze the UDP-205 twice (2026-12-15), both times with a Dolby
+                // Vision output: the firmware turns noise reduction off for Dolby Vision and our change turned it back on
+                // while the Dolby Vision core held the video path (firmware study, map/10). Refused only then.
+                if (request.Item == PictureSettings.NoiseReductionItem && OutputsDolbyVision())
                 {
                     string state;
                     using (var q = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
                         state = await Oppo.QueryPlayback(q.Token).ConfigureAwait(false);
                     if (PictureSettings.IsPlaying(state))
                     {
-                        _logger.Info("OPPO: web remote, noise reduction not changed during playback (state \"{0}\")", state);
+                        _logger.Info("OPPO: web remote, noise reduction not changed during Dolby Vision playback (state \"{0}\")", state);
                         return new RemoteActionResult { Message = L10n.T(Fr,
-                            "Noise reduction can be changed only when nothing plays: during a film it freezes the OPPO.",
-                            "La réduction de bruit ne se change qu'à l'arrêt : pendant un film, elle bloque l'OPPO.") };
+                            "Noise reduction cannot be changed during a Dolby Vision film: it freezes the OPPO.",
+                            "La réduction de bruit ne se change pas pendant un film en Dolby Vision : elle bloque l'OPPO.") };
                     }
                 }
             }
@@ -1087,6 +1113,7 @@ namespace Emby.Oppo
                 int i = Array.FindIndex(PictureSettings.HdrRows, h => h.Key == kind);
                 if (i < 0 || value < 0 || value > 15) return Refused();
                 (menu, parent, row) = (PictureSettings.HdrRows[i].Menu, PictureSettings.HdrParent, PictureSettings.HdrRows[i].Row);
+                if (kind == "hdr") _hdrValue = value; // the new HDR choice counts for the noise reduction check
             }
             using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
             {
