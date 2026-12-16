@@ -592,7 +592,8 @@ namespace Emby.Oppo.TvPage
                 // player's own opaque green fill (hlfill), so exactly one button is green and nothing is blended (no alpha:
                 // a translucent fill over a translucent box showed a moire on the TV)
                 w.Box(bx + 3, by + 3, bw - 6, 92, ButtonRest, 46);
-                w.Txt(bx, by + 10, bw, 44, "s2", White, label, 'c');
+                // a button without a second line has its label in the middle of the pill (3 + (92 - 44) / 2), not left at the top
+                w.Txt(bx, sub.Length > 0 ? by + 10 : by + 27, bw, 44, "s2", White, label, 'c');
                 if (sub.Length > 0) w.Txt(bx, by + 56, bw, 28, "s0", 0xffd0d4da, sub, 'c');
                 if (grp == "b") w.Item(bx, by, bw, 98, "b-" + i.ToString(CultureInfo.InvariantCulture), "f");
                 bx += bw + 18;
