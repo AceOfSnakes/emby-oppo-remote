@@ -18,14 +18,16 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             ipControlAddressHelp: 'The player accepts a single IP control connection (port 23). If another device controls it too (an Unfolded Circle remote, for example), run an oppo-multiplexer and enter its address, e.g. 192.168.1.20:23. Empty: the player itself.',
             deviceName: 'Name in the "Play on" menu:',
             startTimeout: 'Start timeout (seconds):',
-            dlnaDiscImages: 'Play over DLNA: ISO files, Blu-ray and DVD folders, MKV (oppo-dv-mkv mod)',
+            dlnaDiscImages: 'Play over DLNA: ISO files, Blu-ray and DVD folders, MKV (Dolby Vision: oppo-dv-mkv mod)',
+            betaUpdates: 'Also offer beta versions',
+            betaUpdatesHelp: 'Betas bring the new features first, and may still have bugs. Unticked, only stable versions are offered; a beta already installed then stays until the next stable version.',
             updates: 'Version and updates', installUpdate: 'Update', restartEmby: 'Restart Emby', releaseNotes: "What's new",
             updChecking: 'Looking for updates…', updInstalled: 'Installed: OPPO {0}, ISO Blu-ray {1}.',
             updAvailable: 'Version {0} is available.', updUpToDate: 'Up to date (latest release: {0}).', updInstalling: 'Downloading and installing…',
             updRestarting: 'Emby is restarting. Reload this page in a minute.', updConfirm: 'Install version {0} of both plugins? Emby must be restarted afterwards.',
             resumeWithoutMenus: 'Resume Blu-rays without their menus',
             resumeWithoutMenusHelp: 'When a Blu-ray is resumed, its main movie starts directly at the resume point instead of the disc\'s menu.',
-            dlnaDiscImagesHelp: 'Requires the oppo-dv-mkv mod on the player with "DLNA Disc Images" on. The plugin serves the movie itself to the player: an ISO, a Blu-ray folder or a DVD folder (VIDEO_TS) plays as a disc (menus and Dolby Vision included), an MKV, MP4 or M2TS file as a file. No share is mounted; the share above is only used if the movie does not start.',
+            dlnaDiscImagesHelp: 'Needs the OPPO player patch 1.6.0 or later (installed by OPPO USB Music, the Windows app OPPO DAC 7.1, or kept up to date by this plugin on a jailbroken player), or the oppo-dv-mkv mod with "DLNA Disc Images" on. The plugin serves the movie itself to the player: an ISO, a Blu-ray folder or a DVD folder (VIDEO_TS) plays as a disc (menus and Dolby Vision included), an MKV, MP4 or M2TS file as a file (Dolby Vision MKV still needs the oppo-dv-mkv mod). No share is mounted; the share above is only used if the movie does not start.',
             discServerPort: 'Disc image server port:',
             discServerPortHelp: 'A free port on this server, reachable by the player. Restart Emby after changing it.',
             remote: 'Remote control',
@@ -41,7 +43,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             sshPassword: 'Root password (SSH):',
             sshPasswordHelp: 'The jb_overlay\'s ROOT_PWD, "oppo" by default.',
             testSsh: 'Test SSH',
-            windowsNotice: 'This Emby server runs on Windows. The OPPO cannot use NFS with Windows (no NFS server), and it only speaks SMB 1, which Windows 10/11 disables. If the player has the oppo-dv-mkv mod, tick "Play over DLNA" below instead: the plugin then sends the movies itself, no share needed (allow Emby through the Windows firewall, port 8099). Otherwise, turn on SMB 1 in Windows (Turn Windows features on or off > "SMB 1.0/CIFS File Sharing Support", all its boxes; an old protocol, keep it to your home network) and enter the real share name with a Windows username and password.',
+            windowsNotice: 'This Emby server runs on Windows. The OPPO cannot use NFS with Windows (no NFS server), and it only speaks SMB 1, which Windows 10/11 disables. If the player has the OPPO player patch 1.6.0 or later (or the oppo-dv-mkv mod), tick "Play over DLNA" below instead: the plugin then sends the movies itself, no share needed (allow Emby through the Windows firewall, port 8099). Otherwise, turn on SMB 1 in Windows (Turn Windows features on or off > "SMB 1.0/CIFS File Sharing Support", all its boxes; an old protocol, keep it to your home network) and enter the real share name with a Windows username and password.',
             homeAutomation: 'Home automation',
             webhookUrl: 'Webhook URL (optional):',
             webhookHelp: 'Called with POST at the start (<code>{"event":"detected","title":…}</code>) and at the end (<code>"stopped"</code>) of each movie, and by the remote control\'s Showtime / All off buttons (<code>"seance_on"</code> / <code>"seance_off"</code>). Home Assistant example: <code>http://homeassistant:8123/api/webhook/my_id</code>',
@@ -63,9 +65,9 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             playMode: 'How the OPPO plays your films',
             modeDlna: 'Over DLNA',
             recommended: 'recommended',
-            modeDlnaHelp: 'For a player with the oppo-dv-mkv mod ("DLNA Disc Images" on). The plugin sends the film to the OPPO itself: ISO files, Blu-ray and DVD folders play as a disc (menus, Dolby Vision), MKV and MP4 files as files. No share to set up.',
+            modeDlnaHelp: 'For a player with the OPPO player patch 1.6.0 or later (or the oppo-dv-mkv mod with "DLNA Disc Images" on). The plugin sends the film to the OPPO itself: ISO files, Blu-ray and DVD folders play as a disc (menus, Dolby Vision), MKV and MP4 files as files (Dolby Vision MKV needs the oppo-dv-mkv mod). No share to set up.',
             modeShare: 'From a network share (NFS or SMB)',
-            modeShareHelp: 'For a player without the mod: the OPPO mounts your film folders itself. NFS is recommended; with Windows, the OPPO only speaks SMB 1.',
+            modeShareHelp: 'For a player with neither the player patch nor the mod, or if DLNA fails: the OPPO mounts your film folders itself (NFS, or SMB 1 with Windows).',
             testDlna: 'Test DLNA',
             fallbackTitle: 'Fallback if a film does not start',
             fallbackSub: 'Optional: shares the OPPO can mount',
@@ -105,13 +107,14 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             testing: 'Testing…',
             testError: '✘ Error during the test.',
             viTitle: 'Player information (vidinfo)',
-            viHelp: 'On a jailbroken UDP-205, vidinfo tells the plugin what the player decodes and sends out (picture, HDR, sound) from the first seconds of a film. Nothing changes on the player\'s screen or sound.',
+            viHelp: 'On a jailbroken UDP-203 or UDP-205, vidinfo tells the plugin what the player decodes and sends out (picture, HDR, sound) from the first seconds of a film. Nothing changes on the player\'s screen or sound.',
             viChecking: 'Checking vidinfo on the players… (up to 30 s)',
             viCheckFailed: 'vidinfo could not be checked.',
             viActive: 'Player information (vidinfo): active, {0}',
             viPatchVer: 'player patch {0}, ',
             viByEmby: 'updated by Emby', viByMusic: 'updated by OPPO USB Music', viByDvmkv: 'provided by oppo-dv-mkv', viByDac: 'installed by the Windows app (OPPO DAC 7.1)', viByPatch: 'provided by the player patch',
-            viOnly205: 'UDP-205 only for now.',
+            viModel: 'OPPO UDP-{0}',
+            viUntested203: 'UDP-203: planned, not tested yet on a real player (the UDP-205 is the one verified).',
             viStale: ' (last seen {0}: the player does not answer now)',
             viLastFailed: 'Its last update from Emby failed: {0}',
             viMissing: 'Player information (vidinfo): not installed',
@@ -142,14 +145,16 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             ipControlAddressHelp: 'Le lecteur n\'accepte qu\'une connexion de contrôle IP (port 23). Si un autre appareil le pilote aussi (une télécommande Unfolded Circle, par exemple), lancez un oppo-multiplexer et indiquez son adresse, par ex. 192.168.1.20:23. Vide : le lecteur lui-même.',
             deviceName: 'Nom dans le menu « Lire sur… » :',
             startTimeout: 'Délai de démarrage (secondes) :',
-            dlnaDiscImages: 'Lire par DLNA : ISO, dossiers Blu-ray et DVD, MKV (mod oppo-dv-mkv)',
+            dlnaDiscImages: 'Lire par DLNA : ISO, dossiers Blu-ray et DVD, MKV (Dolby Vision : mod oppo-dv-mkv)',
+            betaUpdates: 'Proposer aussi les versions bêta',
+            betaUpdatesHelp: "Les bêtas apportent les nouveautés en premier et peuvent encore avoir des défauts. Décoché, seules les versions stables sont proposées ; une bêta déjà installée reste alors jusqu'à la version stable suivante.",
             updates: 'Version et mises à jour', installUpdate: 'Mettre à jour', restartEmby: 'Redémarrer Emby', releaseNotes: 'Nouveautés',
             updChecking: 'Recherche de mises à jour…', updInstalled: 'Installé : OPPO {0}, ISO Blu-ray {1}.',
             updAvailable: 'La version {0} est disponible.', updUpToDate: 'À jour (dernière version publiée : {0}).', updInstalling: 'Téléchargement et installation…',
             updRestarting: 'Emby redémarre. Rechargez cette page dans une minute.', updConfirm: 'Installer la version {0} des deux plugins ? Emby devra ensuite être redémarré.',
             resumeWithoutMenus: 'Reprendre les Blu-ray sans leurs menus',
             resumeWithoutMenusHelp: 'À la reprise d\'un Blu-ray, son film principal démarre directement au point de reprise au lieu du menu du disque.',
-            dlnaDiscImagesHelp: 'Nécessite le mod oppo-dv-mkv sur le lecteur, avec « DLNA Disc Images » activé. Le plugin sert lui-même le film au lecteur : un ISO, un dossier Blu-ray ou un dossier DVD (VIDEO_TS) est lu comme un disque (menus et Dolby Vision compris), un fichier MKV, MP4 ou M2TS comme un fichier. Aucun partage n\'est monté ; le partage ci-dessus ne sert que si le film ne démarre pas.',
+            dlnaDiscImagesHelp: 'Nécessite le patch du lecteur OPPO 1.6.0 ou plus récent (installé par OPPO USB Music, par l\'appli Windows OPPO DAC 7.1, ou tenu à jour par ce plugin sur un lecteur jailbreaké), ou le mod oppo-dv-mkv avec « DLNA Disc Images » activé. Le plugin sert lui-même le film au lecteur : un ISO, un dossier Blu-ray ou un dossier DVD (VIDEO_TS) est lu comme un disque (menus et Dolby Vision compris), un fichier MKV, MP4 ou M2TS comme un fichier (le MKV Dolby Vision nécessite toujours le mod oppo-dv-mkv). Aucun partage n\'est monté ; le partage ci-dessus ne sert que si le film ne démarre pas.',
             discServerPort: 'Port du serveur d\'images disque :',
             discServerPortHelp: 'Un port libre sur ce serveur, joignable par le lecteur. Redémarrez Emby après l\'avoir changé.',
             remote: 'Télécommande',
@@ -165,7 +170,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             sshPassword: 'Mot de passe root (SSH) :',
             sshPasswordHelp: 'Le ROOT_PWD du jb_overlay, « oppo » par défaut.',
             testSsh: 'Tester SSH',
-            windowsNotice: 'Ce serveur Emby tourne sous Windows. L\'OPPO ne peut pas utiliser le NFS avec Windows (pas de serveur NFS), et il ne parle que SMB 1, que Windows 10/11 désactive. Si le lecteur a le mod oppo-dv-mkv, cochez plutôt « Lire par DLNA » ci-dessous : le plugin envoie alors les films lui-même, sans partage (autorisez Emby dans le pare-feu Windows, port 8099). Sinon, activez SMB 1 dans Windows (Activer ou désactiver des fonctionnalités Windows > « Support de partage de fichiers SMB 1.0/CIFS », toutes ses cases ; un protocole ancien, à réserver au réseau de la maison) et indiquez le vrai nom du partage avec un utilisateur et un mot de passe Windows.',
+            windowsNotice: 'Ce serveur Emby tourne sous Windows. L\'OPPO ne peut pas utiliser le NFS avec Windows (pas de serveur NFS), et il ne parle que SMB 1, que Windows 10/11 désactive. Si le lecteur a le patch du lecteur OPPO 1.6.0 ou plus récent (ou le mod oppo-dv-mkv), cochez plutôt « Lire par DLNA » ci-dessous : le plugin envoie alors les films lui-même, sans partage (autorisez Emby dans le pare-feu Windows, port 8099). Sinon, activez SMB 1 dans Windows (Activer ou désactiver des fonctionnalités Windows > « Support de partage de fichiers SMB 1.0/CIFS », toutes ses cases ; un protocole ancien, à réserver au réseau de la maison) et indiquez le vrai nom du partage avec un utilisateur et un mot de passe Windows.',
             homeAutomation: 'Domotique',
             webhookUrl: 'URL de webhook (facultatif) :',
             webhookHelp: 'Appelée en POST au début (<code>{"event":"detected","title":…}</code>) et à la fin (<code>"stopped"</code>) de chaque film, et par les boutons Séance (<code>"seance_on"</code> / <code>"seance_off"</code>) de la télécommande. Exemple Home Assistant : <code>http://homeassistant:8123/api/webhook/mon_id</code>',
@@ -187,9 +192,9 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             playMode: 'Comment l\'OPPO lit vos films',
             modeDlna: 'Par DLNA',
             recommended: 'recommandé',
-            modeDlnaHelp: 'Pour un lecteur avec le mod oppo-dv-mkv (« DLNA Disc Images » activé). Le plugin envoie lui-même le film à l\'OPPO : ISO, dossiers Blu-ray et DVD lus comme un disque (menus, Dolby Vision), fichiers MKV et MP4. Aucun partage à configurer.',
+            modeDlnaHelp: 'Pour un lecteur avec le patch du lecteur OPPO 1.6.0 ou plus récent (ou le mod oppo-dv-mkv avec « DLNA Disc Images » activé). Le plugin envoie lui-même le film à l\'OPPO : ISO, dossiers Blu-ray et DVD lus comme un disque (menus, Dolby Vision), fichiers MKV et MP4 (le MKV Dolby Vision nécessite le mod oppo-dv-mkv). Aucun partage à configurer.',
             modeShare: 'Depuis un partage réseau (NFS ou SMB)',
-            modeShareHelp: 'Pour un lecteur sans le mod : l\'OPPO monte vos dossiers de films lui-même. NFS est conseillé ; avec Windows, l\'OPPO ne parle que SMB 1.',
+            modeShareHelp: 'Pour un lecteur sans le patch du lecteur ni le mod, ou si le DLNA échoue : l\'OPPO monte vos dossiers de films lui-même (NFS, ou SMB 1 avec Windows).',
             testDlna: 'Tester le DLNA',
             fallbackTitle: 'Secours si un film ne démarre pas',
             fallbackSub: 'Facultatif : partages que l\'OPPO peut monter',
@@ -229,13 +234,14 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             testing: 'Test en cours…',
             testError: '✘ Erreur pendant le test.',
             viTitle: 'Infos du lecteur (vidinfo)',
-            viHelp: 'Sur un UDP-205 jailbreaké, vidinfo dit au plugin ce que le lecteur décode et envoie (image, HDR, son), dès les premières secondes d\'un film. Rien ne change à l\'écran ni au son du lecteur.',
+            viHelp: 'Sur un UDP-203 ou UDP-205 jailbreaké, vidinfo dit au plugin ce que le lecteur décode et envoie (image, HDR, son), dès les premières secondes d\'un film. Rien ne change à l\'écran ni au son du lecteur.',
             viChecking: 'Vérification de vidinfo sur les lecteurs… (jusqu\'à 30 s)',
             viCheckFailed: 'vidinfo n\'a pas pu être vérifié.',
             viActive: 'Infos du lecteur (vidinfo) : actif, {0}',
             viPatchVer: 'patch du lecteur {0}, ',
             viByEmby: 'mis à jour par Emby', viByMusic: 'mis à jour par OPPO USB Music', viByDvmkv: 'fourni par oppo-dv-mkv', viByDac: 'installé par l\'appli Windows (OPPO DAC 7.1)', viByPatch: 'fourni par le patch du lecteur',
-            viOnly205: 'UDP-205 seulement pour l\'instant.',
+            viModel: 'OPPO UDP-{0}',
+            viUntested203: 'UDP-203 : prévu, pas encore testé sur un vrai lecteur (le UDP-205 est celui qui est vérifié).',
             viStale: ' (vu le {0} : le lecteur ne répond pas en ce moment)',
             viLastFailed: 'Sa dernière mise à jour depuis Emby a échoué : {0}',
             viMissing: 'Infos du lecteur (vidinfo) : non installé',
@@ -697,7 +703,8 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
                 lines.push('<div class="viLine">' + esc(t('viOff')) + '</div>');
             }
             var name = (res.Players.length > 1 ? esc(p.Name) + ' (' + esc(p.Address) + ') — ' : '');
-            if (buttons) lines.push('<p><em>' + esc(t('viOnly205')) + '</em></p>');
+            if (p.Model === '203') lines.push('<p><em>' + esc(t('viUntested203')) + '</em></p>');
+            if (p.Model) name += esc(fmt(t('viModel'), p.Model)) + ' — ';
             if (name) lines[0] = lines[0].replace(/^<div class="viLine">/, '<div class="viLine">' + name);
             return { stick: stick, html: '<div class="vidinfoPlayer">' + lines.join('') + buttons + '<div class="viResult"></div></div>' };
         }
@@ -750,23 +757,32 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
             else if (info.Latest) lines.push(fmt(t('updUpToDate'), info.Latest));
             else if (info.Message) lines.push(info.Message);
             box.textContent = lines.join(' ');
+            latestUpdate = info.Latest || '';
             view.querySelector('.btnInstallUpdate').hidden = !info.Available || !!info.Installed;
             view.querySelector('.btnRestartEmby').hidden = !info.Installed;
             var link = view.querySelector('.lnkRelease');
             link.hidden = !info.ReleaseUrl;
             if (info.ReleaseUrl) link.href = info.ReleaseUrl;
         }
+        var latestUpdate = '';
         function checkUpdate() {
             view.querySelector('.txtUpdate').textContent = t('updChecking');
             ApiClient.getJSON(ApiClient.getUrl('Oppo/Update')).then(function (info) { showUpdate(info); }, function () { view.querySelector('.txtUpdate').textContent = ''; });
         }
         view.querySelector('.btnInstallUpdate').addEventListener('click', function () {
-            var latest = (view.querySelector('.txtUpdate').textContent.match(/\d+\.\d+\.\d+(?=[^\d]*$)/) || [''])[0];
-            if (!window.confirm(fmt(t('updConfirm'), latest))) return;
+            if (!window.confirm(fmt(t('updConfirm'), latestUpdate))) return;
             view.querySelector('.txtUpdate').textContent = t('updInstalling');
             this.hidden = true;
             ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Oppo/Update'), dataType: 'json' })
                 .then(function (info) { showUpdate(info, info.Message); }, function () { checkUpdate(); });
+        });
+        // Saved at once (only this setting; Save leaves it alone), then the check runs again with it.
+        view.querySelector('#chkBetaUpdates').addEventListener('change', function () {
+            var beta = this.checked;
+            ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                config.BetaUpdates = beta;
+                return ApiClient.updatePluginConfiguration(pluginId, config);
+            }).then(checkUpdate, checkUpdate);
         });
         view.querySelector('.btnRestartEmby').addEventListener('click', function () {
             this.hidden = true;
@@ -795,6 +811,7 @@ define(['loading', 'emby-input', 'emby-button', 'emby-select', 'emby-scroller'],
                 applyMode();
                 view.querySelector('#chkResumeWithoutMenus').checked = config.ResumeWithoutMenus !== false;
                 view.querySelector('#chkSshRestart').checked = !!config.SshRestart;
+                view.querySelector('#chkBetaUpdates').checked = !!config.BetaUpdates;
                 view.querySelector('#txtSshPassword').value = config.SshPassword == null ? 'oppo' : config.SshPassword;
                 view.querySelector('#txtDiscServerPort').value = config.DiscServerPort || 8099;
                 view.querySelector('#txtWebhookUrl').value = config.WebhookUrl || '';

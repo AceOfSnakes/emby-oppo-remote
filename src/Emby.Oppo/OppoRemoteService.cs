@@ -51,7 +51,7 @@ namespace Emby.Oppo
     [Unauthenticated]
     public sealed class RemoteIcon512 { }
 
-    [Route("/Oppo/Remote/fonts/{Name}", "GET", Summary = "Fonts of the remote (Inter, Inter Tight, IBM Plex Mono; SIL Open Font License)")]
+    [Route("/Oppo/Remote/fonts/{Name}", "GET", Summary = "Font of the remote (Onest; SIL Open Font License)")]
     [Unauthenticated]
     public sealed class RemoteFont
     {
@@ -247,6 +247,8 @@ namespace Emby.Oppo
         public bool MovieDisc { get; set; }
         /// <summary>The player's address is not set in the plugin's settings yet.</summary>
         public bool NotConfigured { get; set; }
+        /// <summary>"203", "205" or null (unknown): read from the player (getmainfirmwareversion), cached for standby.</summary>
+        public string Model { get; set; }
         /// <summary>The remote may offer "Restart the OPPO" (jailbroken player, restart over SSH allowed in the settings).</summary>
         public bool CanRestart { get; set; }
         /// <summary>The film's sound goes to the TV (HDMI 1) instead of the amplifier (oppo-dv-mkv's vidinfo), or null.</summary>
@@ -364,7 +366,7 @@ namespace Emby.Oppo
         public object Get(RemoteIcon512 request) => Embedded("icon512.png", "image/png");
 
         private static readonly HashSet<string> Fonts = new HashSet<string>(StringComparer.Ordinal)
-            { "inter-latin.woff2", "inter-tight-latin.woff2", "plex-mono-500-latin.woff2" };
+            { "onest.woff2" };
 
         // Fonts change only with the plugin: cached for a year by the phone.
         public object Get(RemoteFont request)
@@ -404,6 +406,7 @@ namespace Emby.Oppo
                     result.SleepEndOfFilm = SleepTimer.EndOfFilm;
                     var config = Plugin.Instance.Configuration;
                     result.MovieDisc = config.DlnaDiscImages;
+                    result.Model = result.Reachable ? await oppo.GetModel(ct).ConfigureAwait(false) : OppoClient.CachedModel(oppo.Host);
                     result.HomeAutomation = !string.IsNullOrWhiteSpace(config.WebhookUrl) || !string.IsNullOrWhiteSpace(config.RemoteAddress) || Amplifier.Configured;
                     var amp = Amplifier.GetState(_json, _logger);
                     var now = session?.NowPlayingItem;

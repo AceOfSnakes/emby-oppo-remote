@@ -47,7 +47,7 @@
             <!-- vidinfo on each player (0.27): installed and kept up to date by the plugin (the player patch, vidinfo only). -->
             <div class="oppoVidinfo" style="margin:1.5em 0 2em;">
                 <h3 style="margin:0 0 .4em;" data-i18n="viTitle">Player information (vidinfo)</h3>
-                <div class="fieldDescription" style="margin-bottom:1em;" data-i18n="viHelp">On a jailbroken UDP-205, vidinfo tells the plugin what the player decodes and sends out (picture, HDR, sound) from the first seconds of a film. Nothing changes on the player's screen or sound.</div>
+                <div class="fieldDescription" style="margin-bottom:1em;" data-i18n="viHelp">On a jailbroken UDP-203 or UDP-205, vidinfo tells the plugin what the player decodes and sends out (picture, HDR, sound) from the first seconds of a film. Nothing changes on the player's screen or sound.</div>
                 <div class="vidinfoPlayers fieldDescription"></div>
                 <div class="vidinfoStickHelp oppoHint" hidden></div>
             </div>
@@ -57,12 +57,12 @@
                 <label class="oppoMode modeDlna">
                     <input type="radio" name="oppoPlayMode" id="radioDlna" />
                     <span><b data-i18n="modeDlna">Over DLNA</b><span class="oppoRecommended" data-i18n="recommended">recommended</span>
-                        <p data-i18n="modeDlnaHelp">For a player with the oppo-dv-mkv mod ("DLNA Disc Images" on). The plugin sends the film to the OPPO itself: ISO files, Blu-ray and DVD folders play as a disc (menus, Dolby Vision), MKV and MP4 files as files. No share to set up.</p></span>
+                        <p data-i18n="modeDlnaHelp">For a player with the OPPO player patch 1.6.0 or later (or the oppo-dv-mkv mod with "DLNA Disc Images" on). The plugin sends the film to the OPPO itself: ISO files, Blu-ray and DVD folders play as a disc (menus, Dolby Vision), MKV and MP4 files as files (Dolby Vision MKV needs the oppo-dv-mkv mod). No share to set up.</p></span>
                 </label>
                 <label class="oppoMode modeShare">
                     <input type="radio" name="oppoPlayMode" id="radioShare" />
                     <span><b data-i18n="modeShare">From a network share (NFS or SMB)</b>
-                        <p data-i18n="modeShareHelp">For a player without the mod: the OPPO mounts your film folders itself. NFS is recommended; with Windows, the OPPO only speaks SMB 1.</p></span>
+                        <p data-i18n="modeShareHelp">For a player with neither the player patch nor the mod, or if DLNA fails: the OPPO mounts your film folders itself (NFS, or SMB 1 with Windows).</p></span>
                 </label>
             </div>
 
@@ -211,6 +211,13 @@
 
             <h2 class="sectionTitle" style="margin-top:2em;" data-i18n="updates">Version and updates</h2>
             <div class="fieldDescription oppoUpdate" style="margin-bottom:1.5em;">
+                <div class="checkboxContainer checkboxContainer-withDescription" style="margin-bottom:.8em;">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="chkBetaUpdates" />
+                        <span data-i18n="betaUpdates">Also offer beta versions</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription" data-i18n="betaUpdatesHelp">Betas bring the new features first, and may still have bugs. Unticked, only stable versions are offered; a beta already installed then stays until the next stable version.</div>
+                </div>
                 <div class="txtUpdate"></div>
                 <div style="margin-top:.8em;">
                     <button is="emby-button" type="button" class="raised btnInstallUpdate" hidden><span data-i18n="installUpdate">Update</span></button>

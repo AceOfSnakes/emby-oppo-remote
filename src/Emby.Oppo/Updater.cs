@@ -28,6 +28,7 @@ namespace Emby.Oppo
         public string Current { get; set; }
         public string IsoBlurayCurrent { get; set; }
         public string Latest { get; set; }
+        public bool Beta { get; set; }
         public bool Available { get; set; }
         public string ReleaseUrl { get; set; }
         public string Notes { get; set; }
@@ -46,7 +47,8 @@ namespace Emby.Oppo
     {
         private const string Repository = "run51/emby-oppo-remote";
         private static readonly string[] Assets = { "Emby.Oppo.dll", "Emby.IsoBluray.dll" };
-        private static (DateTime At, GithubRelease Release) _cache;
+        private sealed class Cached { public DateTime At; public bool Beta; public GithubRelease Release; }
+        private static volatile Cached _cache;
 
         private readonly IJsonSerializer _json;
         private readonly ILogger _logger;
@@ -69,6 +71,7 @@ namespace Emby.Oppo
             public string html_url { get; set; }
             public string body { get; set; }
             public bool prerelease { get; set; }
+            public bool draft { get; set; }
             public List<GithubAsset> assets { get; set; }
         }
 
@@ -103,7 +106,7 @@ namespace Emby.Oppo
                 info.Message = L10n.T(Fr, "Already up to date.", "Déjà à jour.");
                 return info;
             }
-            var latest = ParseVersion(release.tag_name);
+            var latest = ParseVersion(release.tag_name)?.Core;
             string pluginsDir = _paths.PluginsPath;
             string backupDir = Path.Combine(_paths.CachePath, "oppo-update", info.Current);
             Directory.CreateDirectory(backupDir);
@@ -157,8 +160,9 @@ namespace Emby.Oppo
             var iso = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "Emby.IsoBluray");
             return new UpdateInfo
             {
-                Current = typeof(Plugin).Assembly.GetName().Version.ToString(3),
-                IsoBlurayCurrent = iso?.GetName().Version.ToString(3)
+                Current = VersionOf(typeof(Plugin).Assembly),
+                IsoBlurayCurrent = iso == null ? null : VersionOf(iso),
+                Beta = Plugin.Instance?.Configuration?.BetaUpdates == true
             };
         }
 
@@ -166,35 +170,108 @@ namespace Emby.Oppo
         {
             var latest = ParseVersion(release?.tag_name);
             var current = ParseVersion(info.Current);
-            info.Latest = latest?.ToString(3);
+            info.Latest = latest?.ToString();
             info.ReleaseUrl = release?.html_url;
             info.Notes = release?.body;
-            info.Available = latest != null && current != null && latest > current;
+            info.Available = latest != null && current != null && latest.CompareTo(current) > 0;
         }
 
+        /// <summary>
+        /// The newest release: GitHub's "latest" (stable only), or with the beta option the newest of the recent
+        /// releases, pre-releases included (by version, not by date).
+        /// </summary>
         private async Task<GithubRelease> Latest(bool fresh)
         {
-            if (!fresh && _cache.Release != null && DateTime.UtcNow - _cache.At < TimeSpan.FromMinutes(30)) return _cache.Release;
-            var request = (HttpWebRequest)WebRequest.Create("https://api.github.com/repos/" + Repository + "/releases/latest");
+            bool beta = Plugin.Instance?.Configuration?.BetaUpdates == true;
+            var cached = _cache;
+            if (!fresh && cached != null && cached.Release != null && cached.Beta == beta && DateTime.UtcNow - cached.At < TimeSpan.FromMinutes(30)) return cached.Release;
+            GithubRelease release;
+            if (beta)
+            {
+                var all = await Fetch<List<GithubRelease>>("/releases?per_page=30").ConfigureAwait(false);
+                release = (all ?? new List<GithubRelease>())
+                    .Where(r => !r.draft && ParseVersion(r.tag_name) != null)
+                    .OrderByDescending(r => ParseVersion(r.tag_name))
+                    .FirstOrDefault();
+            }
+            else
+            {
+                release = await Fetch<GithubRelease>("/releases/latest").ConfigureAwait(false);
+            }
+            _cache = new Cached { At = DateTime.UtcNow, Beta = beta, Release = release };
+            return release;
+        }
+
+        private async Task<T> Fetch<T>(string path)
+        {
+            var request = (HttpWebRequest)WebRequest.Create("https://api.github.com/repos/" + Repository + path);
             request.UserAgent = "Emby.Oppo-updater";
             request.Accept = "application/vnd.github+json";
             request.Timeout = 15000;
             using (var response = await request.GetResponseAsync().ConfigureAwait(false))
             using (var stream = response.GetResponseStream())
-            {
-                var release = _json.DeserializeFromStream<GithubRelease>(stream);
-                _cache = (DateTime.UtcNow, release);
-                return release;
-            }
+                return _json.DeserializeFromStream<T>(stream);
         }
 
-        private static Version ParseVersion(string text)
+        /// <summary>The assembly's full version, beta suffix included ("0.28.0-beta3"), from its informational version.</summary>
+        private static string VersionOf(Assembly assembly)
+        {
+            var info = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            var parsed = ParseVersion(info);
+            return parsed != null ? parsed.ToString() : assembly.GetName().Version.ToString(3);
+        }
+
+        internal static SemVersion ParseVersion(string text) => SemVersion.Parse(text);
+    }
+
+    /// <summary>
+    /// "1.2.3" or "1.2.3-beta4" (a leading "v" and a "+build" part are ignored). A pre-release comes before its release
+    /// (0.28.0-beta3 &lt; 0.28.0); pre-release labels compare by their letters, then by their number (beta2 &lt; beta10).
+    /// </summary>
+    public sealed class SemVersion : IComparable<SemVersion>
+    {
+        public Version Core { get; private set; }
+        public string Pre { get; private set; }
+
+        public static SemVersion Parse(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return null;
             string v = text.Trim().TrimStart('v', 'V');
+            int plus = v.IndexOf('+');
+            if (plus >= 0) v = v.Substring(0, plus);
+            string pre = "";
             int dash = v.IndexOf('-');
-            if (dash >= 0) v = v.Substring(0, dash);
-            return Version.TryParse(v, out var parsed) ? new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build)) : null;
+            if (dash >= 0) { pre = v.Substring(dash + 1); v = v.Substring(0, dash); }
+            if (!Version.TryParse(v, out var parsed)) return null;
+            return new SemVersion { Core = new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build)), Pre = pre };
         }
+
+        public int CompareTo(SemVersion other)
+        {
+            if (other == null) return 1;
+            int c = Core.CompareTo(other.Core);
+            if (c != 0) return c;
+            if (Pre.Length == 0) return other.Pre.Length == 0 ? 0 : 1;
+            if (other.Pre.Length == 0) return -1;
+            var a = Pre.Split('.'); var b = other.Pre.Split('.');
+            for (int i = 0; i < Math.Min(a.Length, b.Length); i++)
+            {
+                c = ComparePart(a[i], b[i]);
+                if (c != 0) return c;
+            }
+            return a.Length.CompareTo(b.Length);
+        }
+
+        private static int ComparePart(string a, string b)
+        {
+            string la = a.TrimEnd("0123456789".ToCharArray()), lb = b.TrimEnd("0123456789".ToCharArray());
+            int c = string.CompareOrdinal(la, lb);
+            if (c != 0) return c;
+            long.TryParse(a.Substring(la.Length), out long na);
+            long.TryParse(b.Substring(lb.Length), out long nb);
+            return na.CompareTo(nb);
+        }
+
+        public override string ToString() => Core.ToString(3) + (Pre.Length > 0 ? "-" + Pre : "");
     }
 }

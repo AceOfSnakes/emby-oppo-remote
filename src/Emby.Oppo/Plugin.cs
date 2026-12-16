@@ -121,8 +121,8 @@ namespace Emby.Oppo
         public bool TvSwitchOnPlay { get; set; } = false;
 
         /// <summary>
-        /// Plays ISO files over DLNA instead of a network share. Requires the oppo-dv-mkv mod on the player
-        /// ("DLNA Disc Images" on); the network share is used if the player does not start within 30 s.
+        /// Plays ISO files over DLNA instead of a network share. Needs the OPPO player patch 1.6.0 or later on the player
+        /// (or the oppo-dv-mkv mod with "DLNA Disc Images" on); the network share is used if the player does not start within 30 s.
         /// </summary>
         public bool DlnaDiscImages { get; set; } = false;
 
@@ -131,6 +131,11 @@ namespace Emby.Oppo
         /// the disc's menus first (as the web remote's "No menus" button).
         /// </summary>
         public bool ResumeWithoutMenus { get; set; } = true;
+
+        /// <summary>
+        /// The settings page's update check also offers beta releases (GitHub pre-releases), not only stable ones. Off by default.
+        /// </summary>
+        public bool BetaUpdates { get; set; } = false;
 
         /// <summary>Port of the plugin's disc image server (must be free on the Emby server and reachable by the OPPO).</summary>
         public int DiscServerPort { get; set; } = 8099;

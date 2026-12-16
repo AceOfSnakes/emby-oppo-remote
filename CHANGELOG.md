@@ -1,5 +1,92 @@
 # Changelog
 
+## v0.28.1
+
+Fix release.
+
+- **Resuming a Blu-ray without its menus could leave the player on its home menu.** When the disc reduced to its main
+  movie got no request from the player, the plugin took it for a deaf DLNA renderer and went straight to the network
+  share, which the player refuses for some ISO files: nothing played. It now plays the whole disc over DLNA first, then
+  the share only if that fails too.
+- Emby.Oppo 0.28.1, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
+## v0.28.0
+
+Stable release: everything since v0.27.1 (betas 0.28.0-beta1 to 0.28.0-beta3), plus beta updates in the settings page
+and Package Center updates on Synology.
+
+**Coming from 0.28.0-beta1, beta2 or beta3:** the settings page's **Update** of those versions compares only "0.28.0"
+and does not offer this release. Install it by hand once (copy both DLLs; on Synology, Package Center offers the `.spk`
+with the new package source, or use Manual Install); later updates are offered again.
+
+- **New look for the web remote** (beta3): glass panels, Onest font, five tabs on a phone (Home, Library, Search,
+  Remote, Room) in a floating bottom bar with the mini player above it, and on a wide screen a side panel with the remote
+  docked on the right. The accent follows the film and is used only for progress, the current chapter, the selection and
+  the main action. Format labels share one system everywhere (Dolby Vision violet, HDR10 / HDR10+ / HLG amber, Atmos and
+  DTS:X teal). The playback screen reads out the OPPO and the amplifier on one dark display, with **+** / **−** volume
+  buttons. Room › **Account and display** holds **Appearance** (Dark, Light, Auto, High contrast), **Style** (Cinema,
+  Studio, Console) and **Accent**, stored on the device. The page is served by the plugin, so the browser and both
+  Android apps change together.
+- **Also offer beta versions** (settings page, **Version and updates**, off by default). Ticked, the update check also
+  offers beta releases: the newest of the recent releases by version. Unticked, only stable releases are offered; a beta
+  already installed stays until the next stable release. The box is saved as soon as it is ticked (`BetaUpdates`).
+- **Versions compare with their beta suffix.** The page shows the installed version in full (0.28.0-beta3, not 0.28.0),
+  and a beta is older than its release, so an installed beta is offered the stable release of the same number.
+- **Updates from Package Center** on Synology (suggested and set up by AceOfSnakes, issue #5): each stable release
+  publishes `index.json` on GitHub Pages; with the package source `https://run51.github.io/emby-oppo-remote/index.json`,
+  Package Center offers the new `.spk` like any other package (betas are not published there). Its release notes are
+  shown as plain text. See the README's Synology section.
+- **Player model** (beta1): the plugin reads `UDP-203` or `UDP-205` from the player and shows it on the settings page;
+  the vidinfo section is no longer "UDP-205 only". **The UDP-203 is not tested yet on a real player**, and the player
+  patch the plugin installs is still the UDP-205 one, so installing it on a 203 may be refused for now.
+- **Play over DLNA is the recommended way** with the player patch 1.6.0 or later (beta2), the network share (NFS, or SMB 1
+  with Windows) is the fallback; settings page, README and screenshots updated.
+- Emby.Oppo 0.28.0, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
+## v0.28.0-beta3
+
+Pre-release. New look for the web remote (the page served by the plugin, so the browser and both Android apps change together; the apps themselves are unchanged).
+
+- Glass panels, Onest font, hairline sections on the Room screen, no coloured glows. Five tabs on a phone (Home, Library, Search, Remote, Room) in a floating bottom bar with the mini player above it; on a wide screen a side panel with a gliding highlight and the remote docked on the right.
+- The accent follows the film (hue taken from its picture, fixed lightness) and is used only for progress, the current chapter, the selection and the main action. A violet picture gets a nearly neutral accent so it never looks like the Dolby Vision label.
+- Format labels share one system on posters, the film page, the playback readout and the Room screen: Dolby Vision filled violet, HDR10 / HDR10+ / HLG filled amber, Atmos and DTS:X filled teal with a dome mark; resolution and codecs stay grey.
+- The playback screen reads out the OPPO and the amplifier on one dark display; the amplifier volume is **+** / **−** buttons with the value in large digits (OPPO Home app), mute kept.
+- Room screen: **Account and display** (moved from the bottom of the remote) now holds **Appearance** (Dark, Light, Auto, High contrast), **Style** (Cinema, Studio, Console) and **Accent** (follows the film, amber, steel, sage, coral), applied at once and stored on the device; language, light mode and sign out are there too.
+- The remote's font is now Onest (Inter, Inter Tight and IBM Plex Mono are no longer shipped).
+- Emby.Oppo 0.28.0-beta3, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
+## v0.28.0-beta2
+
+Pre-release. Wording and documentation only, no change in behaviour. The settings page now presents **Play over DLNA** as
+the recommended way with the player patch 1.6.0 or later, and the network share (NFS, or SMB 1 with Windows) as the
+fallback: for a player with neither the player patch nor the mod, or if DLNA fails. The old "NFS is recommended, especially
+for BDMV folders" advice is gone. The README says the same, and the settings screenshots are redone (in English).
+
+- Emby.Oppo 0.28.0-beta2, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
+## v0.28.0-beta1
+
+Pre-release. The plugin reads the player's model (`UDP-203` or `UDP-205`, from the player's HTTP API on port 436) and
+shows it on the settings page, and the "UDP-205 only" wording of the vidinfo section is gone: vidinfo is meant for both
+models, which run the same firmware. **The UDP-203 is not tested yet on a real player**, and the player patch release the
+plugin installs is still the UDP-205 one: a version that installs on the UDP-203 comes next, so installing on a 203 may
+still be refused for now. Nothing changes for a UDP-205.
+
+- Emby.Oppo 0.28.0-beta1, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
+## v0.27.1
+
+Wording only, no change in behaviour. The OPPO player patch 1.6.0 (UDP-205 patch, release v3.40) now plays disc images
+over DLNA by itself: ISO files, Blu-ray and DVD folders and the "movie only" reduced disc play as discs, with pause,
+resume, seek, stop and disc replacement, and nothing to set up. The [oppo-dv-mkv](https://github.com/fandangos/oppo-dv-mkv)
+mod is therefore **no longer required for "Play over DLNA"**: the settings page, the messages and the README now ask for
+the player patch 1.6.0 or later (installed by OPPO USB Music, the Windows app OPPO DAC 7.1, or kept up to date by this
+plugin on a jailbroken player), or the oppo-dv-mkv mod with *DLNA Disc Images* on. If the mod is installed too, the patch
+takes that part over when nothing unexpected is found, else the mod's hook keeps working. **Dolby Vision MKV** still
+needs the oppo-dv-mkv mod (the patch leaves MKV files unchanged).
+
+- Emby.Oppo 0.27.1, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged.
+
 ## v0.27.0
 
 Stable release: everything since v0.26.1 (betas 0.27.0-beta1 and 0.27.0-beta2). The settings page's **Update** offers

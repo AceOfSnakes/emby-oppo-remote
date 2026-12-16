@@ -52,6 +52,55 @@ namespace Emby.Oppo.Oppo
             _logger = logger;
         }
 
+        // ---------------------------------------------------------------- Model
+
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> ModelCache =
+            new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// "203" or "205" from the "player_style" of getmainfirmwareversion ("UDP-203" / "UDP-205"), else null
+        /// (not an OPPO UDP-20x answer, e.g. a clone).
+        /// </summary>
+        internal static string ParseModel(string body)
+        {
+            if (string.IsNullOrEmpty(body)) return null;
+            var m = System.Text.RegularExpressions.Regex.Match(body, "\"player_style\"\\s*:\\s*\"\\s*UDP-?(203|205)\\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return m.Success ? m.Groups[1].Value : null;
+        }
+
+        /// <summary>The model last read from this address ("203"/"205"), kept while the player is in standby; null if never read.</summary>
+        public static string CachedModel(string host) =>
+            !string.IsNullOrEmpty(host) && ModelCache.TryGetValue(host, out var m) ? m : null;
+
+        /// <summary>
+        /// The player's model ("203" / "205"), read once over HTTP (port 436, getmainfirmwareversion) and cached per
+        /// address: in network standby the HTTP interface is closed, the cached value is returned. Null if unknown.
+        /// </summary>
+        public async Task<string> GetModel(CancellationToken ct)
+        {
+            string cached = CachedModel(_host);
+            if (cached != null) return cached;
+            try
+            {
+                var request = (HttpWebRequest)WebRequest.Create("http://" + _host + ":436/getmainfirmwareversion");
+                request.Timeout = 3000;
+                request.ReadWriteTimeout = 3000;
+                string body;
+                using (ct.Register(request.Abort))
+                using (var response = (HttpWebResponse)await request.GetResponseAsync().ConfigureAwait(false))
+                using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
+                    body = await reader.ReadToEndAsync().ConfigureAwait(false);
+                string model = ParseModel(body);
+                if (model != null) ModelCache[_host] = model;
+                return model;
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                _logger.Debug("OPPO getmainfirmwareversion: {0}", ex.Message);
+                return null;
+            }
+        }
+
         // ---------------------------------------------------------------- HTTP 436
 
         private sealed class MoviePlayInfo
@@ -277,9 +326,9 @@ namespace Emby.Oppo.Oppo
                 return (false, L10n.T(fr, "Mount refused by the OPPO (" + answer + "). ", "Montage refusé par l'OPPO (" + answer + "). ")
                     + (smb
                         ? L10n.T(fr, "Check the server, the share name (as shared, not a drive path) and the username / password: Windows refuses guests. "
-                                     + "The OPPO only speaks SMB 1, which Windows 10/11 disables: with an Emby server on Windows, prefer \"Play over DLNA\" (oppo-dv-mkv mod).",
+                                     + "The OPPO only speaks SMB 1, which Windows 10/11 disables: with an Emby server on Windows, prefer \"Play over DLNA\" (OPPO player patch 1.6.0 or later, or the oppo-dv-mkv mod).",
                                  "Vérifiez le serveur, le nom du partage (tel que partagé, pas un chemin de disque) et l'utilisateur / mot de passe : Windows refuse les invités. "
-                                     + "L'OPPO ne parle que SMB 1, que Windows 10/11 désactive : avec un serveur Emby sous Windows, préférez « Lire par DLNA » (mod oppo-dv-mkv).")
+                                     + "L'OPPO ne parle que SMB 1, que Windows 10/11 désactive : avec un serveur Emby sous Windows, préférez « Lire par DLNA » (patch du lecteur OPPO 1.6.0 ou plus récent, ou mod oppo-dv-mkv).")
                         : L10n.T(fr, "Check the export path and that the NFS server lets the OPPO's address in (Windows has no NFS server).",
                                  "Vérifiez le chemin de l'export et que le serveur NFS autorise l'adresse de l'OPPO (Windows n'a pas de serveur NFS).")),
                     new List<string>());
@@ -782,7 +831,7 @@ namespace Emby.Oppo.Oppo
 
         /// <summary>
         /// Sends a URL to the player's DLNA renderer and starts it (SetAVTransportURI, then Play). With the
-        /// oppo-dv-mkv mod, a disc image (video/iso, ".iso") is played as a disc, menus included.
+        /// player patch 1.6.0+ (or the oppo-dv-mkv mod), a disc image (video/iso, ".iso") is played as a disc, menus included.
         /// Returns false if the renderer refused or could not be reached.
         /// </summary>
         public async Task<bool> PlayDlna(string url, string title, long size, CancellationToken ct, string mime = "video/iso")
