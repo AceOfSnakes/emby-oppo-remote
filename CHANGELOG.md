@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.29.0-beta4
+
+Pre-release. A Synology package fix on top of 0.29.0-beta3 (everything in it is included).
+
+- **Synology package no longer shown as Stopped after an Emby Server upgrade.** It declared Emby Server as a
+  dependency, so DSM stopped it while Emby Server upgraded and did not start it again; the plugin itself kept working.
+  The package now checks at install time that Emby Server is there instead (reported by AceOfSnakes, #5).
+- Emby.Oppo 0.29.0-beta4, Emby.IsoBluray 0.5.2 (unchanged). Android apps unchanged. Player patch 1.7.0 (unchanged).
+
 ## v0.29.0-beta3
 
 Pre-release. Two display fixes on top of 0.29.0-beta2 (everything in it is included).
