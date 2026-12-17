@@ -1,3 +1,9 @@
 #!/bin/sh
-
+# Emby Server is checked here rather than declared as a dependency (install_dep_packages): with the dependency,
+# DSM stops this package while Emby Server upgrades and leaves it shown as Stopped afterwards, although the plugin,
+# which lives in Emby's own plugins folder, keeps working (reported by AceOfSnakes, issue #5).
+if [ ! -d /var/packages/EmbyServer ]; then
+    echo "Emby Server is not installed: install it from Package Center first, then this package." >> "$SYNOPKG_TEMP_LOGFILE"
+    exit 1
+fi
 exit 0
